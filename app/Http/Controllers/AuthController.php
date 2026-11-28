@@ -21,6 +21,7 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:100'],
             'username' => ['required', 'string', 'alpha_dash', 'max:30', 'unique:users,username'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'role' => ['required', 'string', 'in:user,worker,client,admin'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'referral_code' => ['nullable', 'string', 'max:100'],
         ]);
@@ -38,8 +39,8 @@ class AuthController extends Controller
             'name' => $validated['name'],
             'username' => '@' . ltrim($validated['username'], '@'),
             'email' => $validated['email'],
+            'role' => $validated['role'],
             'password' => Hash::make($validated['password']),
-            'role' => 'user',
             'active_balance' => 0,
             'referral_code' => $referralCode,
             'referred_by' => $referrer?->id,
@@ -47,6 +48,10 @@ class AuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+
+        if ($user->role === 'admin') {
+            return redirect('/admin');
+        }
 
         return redirect()->route('dashboard');
     }
@@ -70,6 +75,10 @@ class AuthController extends Controller
         }
 
         $request->session()->regenerate();
+
+        if (Auth::user()->role === 'admin') {
+            return redirect('/admin');
+        }
 
         return redirect()->route('dashboard');
     }

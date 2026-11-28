@@ -2,48 +2,51 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Models\Withdrawal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class WithdrawalController extends Controller
 {
+    private const PAYMENT_PREFIXES = [
+        'Zaad' => '063',
+        'Edahab' => '065',
+        'EVC Plus' => '061',
+    ];
+
     public function index(Request $request)
     {
-        $withdrawals = $request->user()->withdrawals()->latest()->paginate(10);
+        $withdrawals = $request->user()
+            ->withdrawals()
+            ->latest()
+            ->paginate(10);
 
         return view('dashboard.withdrawals', compact('withdrawals'));
     }
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'amount' => ['required', 'numeric', 'min:0.30'],
-            'payment_method' => ['required', Rule::in(['Zaad', 'Edahab', 'EVC Plus'])],
-            'phone_number' => ['required', 'string', 'regex:/^\d{9,12}$/'],
-        ]);
-
-        $prefixes = ['Zaad' => '063', 'Edahab' => '065', 'EVC Plus' => '061'];
-        $requiredPrefix = $prefixes[$validated['payment_method']];
-
-        if (!str_starts_with($validated['phone_number'], $requiredPrefix)) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'phone_number' => "{$validated['payment_method']} requires a phone number starting with {$requiredPrefix}."
-            ]);
-        }
+        $validated = $this->validateWithdrawalRequest($request);
+        $this->validatePhonePrefix($validated['payment_method'], $validated['phone_number']);
 
         DB::transaction(function () use ($request, $validated) {
-            $user = $request->user()->lockForUpdate()->first();
-            $amount = (float) $validated['amount'];
+            /** @var User $user */
+            $user = User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
 
-            if ((float) $user->active_balance < $amount) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
-                    'amount' => 'Insufficient active balance.'
+            $amount = round((float) $validated['amount'], 2);
+            $activeBalance = round((float) $user->active_balance, 2);
+
+            if ($activeBalance < $amount) {
+                throw ValidationException::withMessages([
+                    'amount' => 'Insufficient active balance.',
                 ]);
             }
 
             $user->decrement('active_balance', $amount);
+
             $user->withdrawals()->create([
                 'amount' => $amount,
                 'payment_method' => $validated['payment_method'],
@@ -68,28 +71,21 @@ class WithdrawalController extends Controller
         abort_unless($withdrawal->user_id === $request->user()->id, 403);
         abort_unless($withdrawal->status === 'pending', 409, 'Only pending withdrawals can be updated.');
 
-        $validated = $request->validate([
-            'amount' => ['required', 'numeric', 'min:0.30'],
-            'payment_method' => ['required', Rule::in(['Zaad', 'Edahab', 'EVC Plus'])],
-            'phone_number' => ['required', 'string', 'regex:/^\d{9,12}$/'],
-        ]);
-
-        $prefixes = ['Zaad' => '063', 'Edahab' => '065', 'EVC Plus' => '061'];
-        if (!str_starts_with($validated['phone_number'], $prefixes[$validated['payment_method']])) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'phone_number' => "{$validated['payment_method']} requires a phone number starting with {$prefixes[$validated['payment_method']]}."
-            ]);
-        }
+        $validated = $this->validateWithdrawalRequest($request);
+        $this->validatePhonePrefix($validated['payment_method'], $validated['phone_number']);
 
         DB::transaction(function () use ($request, $withdrawal, $validated) {
-            $user = $request->user()->lockForUpdate()->first();
-            $oldAmount = (float) $withdrawal->amount;
-            $newAmount = (float) $validated['amount'];
-            $difference = $newAmount - $oldAmount;
+            /** @var User $user */
+            $user = User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
 
-            if ($difference > 0 && (float) $user->active_balance < $difference) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
-                    'amount' => 'Insufficient active balance.'
+            $oldAmount = round((float) $withdrawal->amount, 2);
+            $newAmount = round((float) $validated['amount'], 2);
+            $difference = round($newAmount - $oldAmount, 2);
+            $activeBalance = round((float) $user->active_balance, 2);
+
+            if ($difference > 0 && $activeBalance < $difference) {
+                throw ValidationException::withMessages([
+                    'amount' => 'Insufficient active balance.',
                 ]);
             }
 
@@ -99,7 +95,11 @@ class WithdrawalController extends Controller
                 $user->increment('active_balance', abs($difference));
             }
 
-            $withdrawal->update($validated);
+            $withdrawal->update([
+                'amount' => $newAmount,
+                'payment_method' => $validated['payment_method'],
+                'phone_number' => $validated['phone_number'],
+            ]);
         });
 
         return redirect()->route('withdrawals.index')->with('success', 'Withdrawal updated.');
@@ -111,11 +111,34 @@ class WithdrawalController extends Controller
         abort_unless($withdrawal->status === 'pending', 409, 'Paid or rejected withdrawals cannot be deleted.');
 
         DB::transaction(function () use ($request, $withdrawal) {
-            $user = $request->user()->lockForUpdate()->first();
-            $user->increment('active_balance', $withdrawal->amount);
+            /** @var User $user */
+            $user = User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
+
+            $amount = round((float) $withdrawal->amount, 2);
+            $user->increment('active_balance', $amount);
             $withdrawal->delete();
         });
 
         return redirect()->route('withdrawals.index')->with('success', 'Pending withdrawal cancelled and balance restored.');
+    }
+
+    private function validateWithdrawalRequest(Request $request): array
+    {
+        return $request->validate([
+            'amount' => ['required', 'numeric', 'min:0.30'],
+            'payment_method' => ['required', Rule::in(array_keys(self::PAYMENT_PREFIXES))],
+            'phone_number' => ['required', 'string', 'regex:/^\d{9,12}$/'],
+        ]);
+    }
+
+    private function validatePhonePrefix(string $paymentMethod, string $phoneNumber): void
+    {
+        $requiredPrefix = self::PAYMENT_PREFIXES[$paymentMethod] ?? null;
+
+        if ($requiredPrefix && !str_starts_with($phoneNumber, $requiredPrefix)) {
+            throw ValidationException::withMessages([
+                'phone_number' => "{$paymentMethod} requires a phone number starting with {$requiredPrefix}.",
+            ]);
+        }
     }
 }

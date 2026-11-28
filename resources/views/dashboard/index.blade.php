@@ -1,7 +1,68 @@
 @extends('layouts.app')
-@section('title', 'Dashboard')
+@section('title', 'Users')
 @section('content')
-<div class="flex flex-wrap items-end justify-between gap-4"><div><p class="text-sm text-slate-400">Welcome back</p><h1 class="mt-1 text-3xl font-bold">{{ auth()->user()->name }}</h1></div><a href="{{ route('tasks.index') }}" class="rounded-md bg-emerald-400 px-4 py-2 font-bold text-slate-950">Submit proof</a></div>
-<div class="mt-8 grid gap-4 md:grid-cols-4"><div class="border border-white/10 bg-slate-900/50 p-5"><p class="text-sm text-slate-400">Active balance</p><p class="mt-2 text-3xl font-bold text-emerald-400">${{ number_format(auth()->user()->active_balance, 2) }}</p></div><div class="border border-white/10 bg-slate-900/50 p-5"><p class="text-sm text-slate-400">On hold</p><p class="mt-2 text-3xl font-bold">${{ number_format($holdBalance, 2) }}</p></div><div class="border border-white/10 bg-slate-900/50 p-5"><p class="text-sm text-slate-400">Tasks submitted</p><p class="mt-2 text-3xl font-bold">{{ auth()->user()->tasks()->count() }}</p></div><div class="border border-white/10 bg-slate-900/50 p-5"><p class="text-sm text-slate-400">Referral code</p><p class="mt-2 break-all text-xl font-bold">{{ auth()->user()->referral_code }}</p></div></div>
-<div class="mt-8 grid gap-6 lg:grid-cols-2"><section><h2 class="mb-3 font-bold">Recent tasks</h2>@foreach($recentTasks as $task)<div class="mb-2 flex items-center justify-between border border-white/10 p-4"><span class="max-w-[70%] truncate text-sm text-slate-300">{{ $task->proof_url }}</span><span class="rounded-full px-2 py-1 text-xs {{ $task->status === 'approved' ? 'bg-emerald-400/15 text-emerald-300' : ($task->status === 'rejected' ? 'bg-red-400/15 text-red-300' : 'bg-amber-400/15 text-amber-300') }}">{{ $task->status }}</span></div>@endforeach</section><section><h2 class="mb-3 font-bold">Recent withdrawals</h2>@foreach($recentWithdrawals as $withdrawal)<div class="mb-2 flex items-center justify-between border border-white/10 p-4"><span>${{ number_format($withdrawal->amount, 2) }} · {{ $withdrawal->payment_method }}</span><span class="rounded-full px-2 py-1 text-xs {{ $withdrawal->status === 'paid' ? 'bg-emerald-400/15 text-emerald-300' : ($withdrawal->status === 'rejected' ? 'bg-red-400/15 text-red-300' : 'bg-amber-400/15 text-amber-300') }}">{{ $withdrawal->status }}</span></div>@endforeach</section></div>
+<div class="space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Administration</p>
+            <h1 class="mt-1 text-3xl font-bold tracking-tight text-white">Users</h1>
+        </div>
+        <span class="rounded-lg border border-white/10 bg-slate-900/70 px-3.5 py-2 text-xs font-medium text-slate-300">
+            Total shown: <strong class="text-white">{{ $users->total() }}</strong>
+        </span>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border border-white/10 bg-slate-900/60">
+        <table class="w-full text-left text-sm">
+            <thead class="border-b border-white/10 bg-white/5 text-xs uppercase tracking-wider text-slate-400">
+                <tr>
+                    <th class="px-4 py-3.5">User</th>
+                    <th class="px-4 py-3.5">Username</th>
+                    <th class="px-4 py-3.5">Role</th>
+                    <th class="px-4 py-3.5">Balance</th>
+                    <th class="px-4 py-3.5">Referral code</th>
+                    <th class="px-4 py-3.5 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-white/10">
+                @foreach($users as $user)
+                    <tr class="transition hover:bg-white/[0.03]">
+                        <td class="px-4 py-4">
+                            <div class="font-bold text-white">{{ $user->name }}</div>
+                            <div class="text-xs text-slate-400">{{ $user->email }}</div>
+                        </td>
+                        <td class="px-4 py-4 font-mono text-xs text-slate-300">{{ $user->username }}</td>
+                        <td class="px-4 py-4">
+                            <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold {{ $user->role === 'admin' ? 'bg-sky-400/15 text-sky-300' : ($user->role === 'worker' ? 'bg-emerald-400/15 text-emerald-300' : ($user->role === 'client' ? 'bg-amber-400/15 text-amber-300' : 'bg-white/10 text-slate-300')) }}">
+                                {{ $user->role }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-4 font-semibold text-emerald-300">${{ number_format($user->active_balance, 2) }}</td>
+                        <td class="px-4 py-4 font-mono text-xs text-slate-300">{{ $user->referral_code }}</td>
+                        <td class="px-4 py-4 text-right">
+                            <div class="inline-flex items-center gap-3">
+                                <a href="{{ route('admin.users.edit', $user) }}" class="text-xs font-semibold text-sky-300 hover:text-sky-200 hover:underline">
+                                    Edit
+                                </a>
+                                @if($user->id !== auth()->id())
+                                    <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm('Delete this user and all associated records?')" class="inline">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-xs font-semibold text-red-300 hover:text-red-200 hover:underline">
+                                            Delete
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-5">
+        {{ $users->links() }}
+    </div>
+</div>
 @endsection
