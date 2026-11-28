@@ -9,6 +9,7 @@
             <tr>
                 <th class="px-4 py-3">Email</th>
                 <th class="px-4 py-3">Details</th>
+                <th class="px-4 py-3">Submitted</th>
                 <th class="px-4 py-3">Reward</th>
                 <th class="px-4 py-3">Status</th>
                 <th class="px-4 py-3">Actions</th>
@@ -19,6 +20,7 @@
                 <tr>
                     <td class="px-4 py-3 font-medium">{{ $task->account_email }}</td>
                     <td class="px-4 py-3">{{ $task->account_code }}</td>
+                    <td class="px-4 py-3 text-xs text-slate-400" title="{{ $task->created_at?->format('M d, Y h:i A') }}">{{ $task->created_at?->format('M d, Y') }}</td>
                     <td class="px-4 py-3 text-emerald-400">${{ number_format($task->reward_amount, 2) }}</td>
                     <td class="px-4 py-3 capitalize">{{ $task->status }}</td>
                     <td class="px-4 py-3">
@@ -52,7 +54,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="5" class="px-4 py-6 text-center text-slate-400">No pending tasks.</td>
+                    <td colspan="6" class="px-4 py-6 text-center text-slate-400">No pending tasks.</td>
                 </tr>
             @endforelse
         </tbody>

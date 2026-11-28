@@ -23,6 +23,7 @@
                 <thead class="bg-white/5 text-slate-400">
                     <tr>
                         <th class="px-4 py-3">Email</th>
+                        <th class="px-4 py-3">Submitted</th>
                         <th class="px-4 py-3">Reward</th>
                         <th class="px-4 py-3">Status</th>
                         <th class="px-4 py-3">Actions</th>
@@ -37,6 +38,7 @@
                                     <p class="mt-1 text-xs text-red-300">{{ $task->rejection_reason }}</p>
                                 @endif
                             </td>
+                            <td class="px-4 py-4 text-xs text-slate-400" title="{{ $task->created_at?->format('M d, Y h:i A') }}">{{ $task->created_at?->format('M d, Y') }}</td>
                             <td class="px-4 py-4">${{ number_format($task->reward_amount, 2) }}</td>
                             <td class="px-4 py-4">
                                 <span class="rounded-full px-2 py-1 {{ $task->status === 'approved' ? 'bg-emerald-400/15 text-emerald-300' : ($task->status === 'rejected' ? 'bg-red-400/15 text-red-300' : 'bg-amber-400/15 text-amber-300') }}">

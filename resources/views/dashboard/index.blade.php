@@ -1,68 +1,94 @@
 @extends('layouts.app')
-@section('title', 'Users')
+@section('title', 'Dashboard')
 @section('content')
-<div class="space-y-6">
-    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+<div class="space-y-8">
+    <div class="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-5">
         <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Administration</p>
-            <h1 class="mt-1 text-3xl font-bold tracking-tight text-white">Users</h1>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Welcome back</p>
+            <h1 class="mt-1 text-3xl font-bold tracking-tight text-white">{{ auth()->user()->name }}</h1>
+            <p class="mt-1 text-xs text-slate-400">
+                Account Role:
+                <span class="ml-1 inline-flex rounded-full bg-emerald-400/15 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
+                    {{ strtoupper(auth()->user()->role ?? 'user') }}
+                </span>
+            </p>
         </div>
-        <span class="rounded-lg border border-white/10 bg-slate-900/70 px-3.5 py-2 text-xs font-medium text-slate-300">
-            Total shown: <strong class="text-white">{{ $users->total() }}</strong>
-        </span>
+
+        <div class="flex flex-wrap items-center gap-3">
+            <a href="{{ route('tasks.index') }}" class="inline-flex items-center rounded-lg bg-emerald-400 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-300">
+                Submit proof
+            </a>
+            <a href="{{ route('withdrawals.index') }}" class="inline-flex items-center rounded-lg border border-white/15 bg-slate-900/80 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-white/30 hover:bg-slate-800">
+                Withdrawals
+            </a>
+        </div>
     </div>
 
-    <div class="overflow-x-auto rounded-xl border border-white/10 bg-slate-900/60">
-        <table class="w-full text-left text-sm">
-            <thead class="border-b border-white/10 bg-white/5 text-xs uppercase tracking-wider text-slate-400">
-                <tr>
-                    <th class="px-4 py-3.5">User</th>
-                    <th class="px-4 py-3.5">Username</th>
-                    <th class="px-4 py-3.5">Role</th>
-                    <th class="px-4 py-3.5">Balance</th>
-                    <th class="px-4 py-3.5">Referral code</th>
-                    <th class="px-4 py-3.5 text-right">Actions</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-white/10">
-                @foreach($users as $user)
-                    <tr class="transition hover:bg-white/[0.03]">
-                        <td class="px-4 py-4">
-                            <div class="font-bold text-white">{{ $user->name }}</div>
-                            <div class="text-xs text-slate-400">{{ $user->email }}</div>
-                        </td>
-                        <td class="px-4 py-4 font-mono text-xs text-slate-300">{{ $user->username }}</td>
-                        <td class="px-4 py-4">
-                            <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold {{ $user->role === 'admin' ? 'bg-sky-400/15 text-sky-300' : ($user->role === 'worker' ? 'bg-emerald-400/15 text-emerald-300' : ($user->role === 'client' ? 'bg-amber-400/15 text-amber-300' : 'bg-white/10 text-slate-300')) }}">
-                                {{ $user->role }}
-                            </span>
-                        </td>
-                        <td class="px-4 py-4 font-semibold text-emerald-300">${{ number_format($user->active_balance, 2) }}</td>
-                        <td class="px-4 py-4 font-mono text-xs text-slate-300">{{ $user->referral_code }}</td>
-                        <td class="px-4 py-4 text-right">
-                            <div class="inline-flex items-center gap-3">
-                                <a href="{{ route('admin.users.edit', $user) }}" class="text-xs font-semibold text-sky-300 hover:text-sky-200 hover:underline">
-                                    Edit
-                                </a>
-                                @if($user->id !== auth()->id())
-                                    <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm('Delete this user and all associated records?')" class="inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-xs font-semibold text-red-300 hover:text-red-200 hover:underline">
-                                            Delete
-                                        </button>
-                                    </form>
-                                @endif
-                            </div>
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-xl border border-white/10 bg-slate-900/70 p-5 shadow-sm">
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Active balance</p>
+            <p class="mt-3 text-3xl font-bold text-emerald-400">${{ number_format(auth()->user()->active_balance, 2) }}</p>
+        </div>
+
+        <div class="rounded-xl border border-white/10 bg-slate-900/70 p-5 shadow-sm">
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-400">On hold</p>
+            <p class="mt-3 text-3xl font-bold text-amber-300">${{ number_format($holdBalance, 2) }}</p>
+        </div>
+
+        <div class="rounded-xl border border-white/10 bg-slate-900/70 p-5 shadow-sm">
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Tasks submitted</p>
+            <p class="mt-3 text-3xl font-bold text-white">{{ auth()->user()->tasks()->count() }}</p>
+        </div>
+
+        <div class="rounded-xl border border-white/10 bg-slate-900/70 p-5 shadow-sm">
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Referral code</p>
+            <p class="mt-3 break-all font-mono text-xl font-bold text-sky-300">{{ auth()->user()->referral_code }}</p>
+        </div>
     </div>
 
-    <div class="mt-5">
-        {{ $users->links() }}
+    <div class="grid gap-6 lg:grid-cols-2">
+        <section class="rounded-xl border border-white/10 bg-slate-900/50 p-5">
+            <div class="mb-4 flex items-center justify-between">
+                <h2 class="text-base font-bold text-white">Recent tasks</h2>
+                <a href="{{ route('tasks.index') }}" class="text-xs font-medium text-emerald-400 hover:underline">View all</a>
+            </div>
+
+            @forelse($recentTasks as $task)
+                <div data-search-item class="mb-2.5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-slate-950/60 px-4 py-3 last:mb-0">
+                    <div class="min-w-0">
+                        <span class="block max-w-full truncate text-sm text-slate-300">{{ $task->proof_url }}</span>
+                        <span class="mt-1 block text-xs text-slate-500" title="{{ $task->created_at?->format('M d, Y h:i A') }}">Submitted {{ $task->created_at?->format('M d, Y') }}</span>
+                    </div>
+                    <span class="rounded-full px-2.5 py-1 text-xs font-medium {{ $task->status === 'approved' ? 'bg-emerald-400/15 text-emerald-300' : ($task->status === 'rejected' ? 'bg-red-400/15 text-red-300' : 'bg-amber-400/15 text-amber-300') }}">
+                        {{ $task->status }}
+                    </span>
+                </div>
+            @empty
+                <div class="rounded-lg border border-dashed border-white/10 p-6 text-center text-sm text-slate-400">
+                    No tasks submitted yet.
+                </div>
+            @endforelse
+        </section>
+
+        <section class="rounded-xl border border-white/10 bg-slate-900/50 p-5">
+            <div class="mb-4 flex items-center justify-between">
+                <h2 class="text-base font-bold text-white">Recent withdrawals</h2>
+                <a href="{{ route('withdrawals.index') }}" class="text-xs font-medium text-emerald-400 hover:underline">View all</a>
+            </div>
+
+            @forelse($recentWithdrawals as $withdrawal)
+                <div data-search-item class="mb-2.5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-slate-950/60 px-4 py-3 last:mb-0">
+                    <span class="text-sm font-medium text-slate-200">${{ number_format($withdrawal->amount, 2) }} · {{ $withdrawal->payment_method }}</span>
+                    <span class="rounded-full px-2.5 py-1 text-xs font-medium {{ $withdrawal->status === 'paid' ? 'bg-emerald-400/15 text-emerald-300' : ($withdrawal->status === 'rejected' ? 'bg-red-400/15 text-red-300' : 'bg-amber-400/15 text-amber-300') }}">
+                        {{ $withdrawal->status }}
+                    </span>
+                </div>
+            @empty
+                <div class="rounded-lg border border-dashed border-white/10 p-6 text-center text-sm text-slate-400">
+                    No withdrawals requested yet.
+                </div>
+            @endforelse
+        </section>
     </div>
 </div>
 @endsection
