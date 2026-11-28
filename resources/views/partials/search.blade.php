@@ -1,10 +1,6 @@
 <form method="GET" action="{{ request()->url() }}" role="search" data-page-search data-search-home="{{ route('home') }}" class="flex w-full items-center gap-2 sm:w-auto">
     <label for="site-search" class="sr-only">Search this page</label>
     <div class="relative w-full sm:w-64">
-        <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <circle cx="11" cy="11" r="7"></circle>
-            <path d="m20 20-3.5-3.5" stroke-linecap="round"></path>
-        </svg>
         <input id="site-search" name="q" type="search" value="{{ request('q') }}" placeholder="Search this page..." autocomplete="off" class="w-full rounded-lg border border-white/10 bg-slate-900/80 py-2 pl-9 pr-3 text-sm text-slate-200 placeholder:text-slate-500 transition focus:border-emerald-400/50 focus:outline-none focus:ring-2 focus:ring-emerald-400/20">
     </div>
     <button type="submit" class="rounded-lg border border-white/10 bg-slate-900/80 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:border-white/25 hover:text-white">Search</button>

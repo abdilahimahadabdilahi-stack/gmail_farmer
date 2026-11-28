@@ -19,7 +19,17 @@ class AuthController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'username' => ['required', 'string', 'alpha_dash', 'max:30', 'unique:users,username'],
+            'username' => [
+                'required',
+                'string',
+                'alpha_dash',
+                'max:30',
+                function ($attribute, $value, $fail) {
+                    if (User::where('username', '@' . ltrim($value, '@'))->exists()) {
+                        $fail('The username has already been taken.');
+                    }
+                },
+            ],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'role' => ['required', 'string', 'in:user,worker,client,admin'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],

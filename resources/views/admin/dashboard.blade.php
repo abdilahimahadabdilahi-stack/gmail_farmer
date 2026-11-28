@@ -36,17 +36,12 @@
 
         <div class="rounded-xl border border-white/10 bg-slate-900/70 p-5 shadow-sm">
             <p class="text-xs font-medium uppercase tracking-wider text-slate-400">On hold</p>
-            <p class="mt-3 text-3xl font-bold text-amber-300">${{ number_format($holdBalance, 2) }}</p>
+            <p class="mt-3 text-3xl font-bold text-amber-300">${{ number_format(auth()->user()->hold_balance, 2) }}</p>
         </div>
 
         <div class="rounded-xl border border-white/10 bg-slate-900/70 p-5 shadow-sm">
             <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Tasks submitted</p>
             <p class="mt-3 text-3xl font-bold text-white">{{ auth()->user()->tasks()->count() }}</p>
-        </div>
-
-        <div class="rounded-xl border border-white/10 bg-slate-900/70 p-5 shadow-sm">
-            <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Referral code</p>
-            <p class="mt-3 break-all font-mono text-xl font-bold text-sky-300">{{ auth()->user()->referral_code }}</p>
         </div>
     </div>
 
@@ -58,7 +53,7 @@
                 <a href="{{ route('tasks.index') }}" class="text-xs font-medium text-emerald-400 hover:underline">View all</a>
             </div>
 
-            @forelse($recentTasks as $task)
+            @forelse(auth()->user()->tasks()->latest()->take(5)->get() as $task)
                 <div data-search-item class="mb-2.5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-slate-950/60 px-4 py-3 last:mb-0">
                     <div class="min-w-0">
                         <span class="block max-w-full truncate text-sm text-slate-300">{{ $task->proof_url }}</span>
@@ -81,7 +76,7 @@
                 <a href="{{ route('withdrawals.index') }}" class="text-xs font-medium text-emerald-400 hover:underline">View all</a>
             </div>
 
-            @forelse($recentWithdrawals as $withdrawal)
+            @forelse(auth()->user()->withdrawals()->latest()->take(5)->get() as $withdrawal)
                 <div data-search-item class="mb-2.5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-slate-950/60 px-4 py-3 last:mb-0">
                     <span class="text-sm font-medium text-slate-200">${{ number_format($withdrawal->amount, 2) }} · {{ $withdrawal->payment_method }}</span>
                     <span class="rounded-full px-2.5 py-1 text-xs font-medium {{ $withdrawal->status === 'paid' ? 'bg-emerald-400/15 text-emerald-300' : ($withdrawal->status === 'rejected' ? 'bg-red-400/15 text-red-300' : 'bg-amber-400/15 text-amber-300') }}">

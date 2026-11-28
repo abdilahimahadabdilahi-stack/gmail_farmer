@@ -45,14 +45,6 @@
         </label>
 
         <label class="block text-sm">
-            Referral code
-            <input name="referral_code" value="{{ old('referral_code', request('ref')) }}" class="mt-2 w-full rounded-md border border-white/10 bg-slate-950 px-3 py-2">
-            @error('referral_code')
-                <p class="mt-1 text-xs text-rose-400">{{ $message }}</p>
-            @enderror
-        </label>
-
-        <label class="block text-sm">
             Password
             <input type="password" name="password" required class="mt-2 w-full rounded-md border border-white/10 bg-slate-950 px-3 py-2">
             @error('password')

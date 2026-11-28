@@ -3,15 +3,17 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Gmail Farmer Max')</title>
+    <title>@yield('title', 'shaqo-yar')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
     <div class="fixed inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,_rgba(16,185,129,.12),transparent_34%),radial-gradient(circle_at_bottom_right,_rgba(14,165,233,.10),transparent_30%)]"></div>
     <nav class="border-b border-white/10 bg-slate-950/80 backdrop-blur">
         <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4">
-            <a href="{{ route('home') }}" class="font-bold tracking-tight">Gmail Farmer <span class="text-emerald-400">Max</span></a>
-            @include('partials.search')
+            <a href="{{ route('home') }}" class="font-bold tracking-tight">shaqo-<span class="text-emerald-400">yar</span></a>
+            @unless(request()->routeIs('login*', 'register*'))
+                @include('partials.search')
+            @endunless
             @auth
                 <div class="flex items-center gap-3 text-sm">
                     <a href="{{ route('dashboard') }}" class="text-slate-300 hover:text-white">Dashboard</a>

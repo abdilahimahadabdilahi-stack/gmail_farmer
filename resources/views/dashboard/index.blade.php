@@ -39,11 +39,6 @@
             <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Tasks submitted</p>
             <p class="mt-3 text-3xl font-bold text-white">{{ auth()->user()->tasks()->count() }}</p>
         </div>
-
-        <div class="rounded-xl border border-white/10 bg-slate-900/70 p-5 shadow-sm">
-            <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Referral code</p>
-            <p class="mt-3 break-all font-mono text-xl font-bold text-sky-300">{{ auth()->user()->referral_code }}</p>
-        </div>
     </div>
 
     <div class="grid gap-6 lg:grid-cols-2">
