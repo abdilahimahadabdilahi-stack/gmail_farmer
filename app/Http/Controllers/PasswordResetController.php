@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
@@ -44,10 +45,27 @@ class PasswordResetController extends Controller
         try {
             Mail::to($user->email)->send(new PasswordResetCode($code, $user->name));
         } catch (\Throwable $exception) {
-            report($exception);
+            $mailer = (string) config('mail.default');
+            $mailerConfig = (array) config('mail.mailers.'.$mailer, []);
+            $message = $exception->getMessage();
+            $hint = null;
+
+            if (str_contains($message, '535') || str_contains($message, '5.7.8') || str_contains($message, 'BadCredentials')) {
+                $hint = 'Gmail rejected the SMTP credentials. Set MAIL_USERNAME to the full Gmail address and MAIL_PASSWORD to a 16-character Google App Password, then run php artisan config:clear.';
+            }
+
+            Log::error('Password reset verification email could not be sent.', [
+                'email' => $user->email,
+                'mailer' => $mailer,
+                'host' => $mailerConfig['host'] ?? null,
+                'port' => $mailerConfig['port'] ?? null,
+                'encryption' => $mailerConfig['scheme'] ?? null,
+                'hint' => $hint,
+                'exception' => $exception,
+            ]);
 
             throw ValidationException::withMessages([
-                'email' => 'We could not send the verification email. Please check the mail configuration and try again.',
+                'email' => 'We could not send the verification code right now. Please try again shortly or contact support if the problem continues.',
             ]);
         }
 
