@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
@@ -25,19 +26,20 @@ class AuthController extends Controller
                 'alpha_dash',
                 'max:30',
                 function ($attribute, $value, $fail) {
-                    if (User::where('username', '@' . ltrim($value, '@'))->exists()) {
+                    if (User::where('username', '@'.ltrim($value, '@'))->exists()) {
                         $fail('The username has already been taken.');
                     }
                 },
             ],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'phone' => ['nullable', 'string', 'regex:/^\d{9,12}$/'],
             'role' => ['required', 'string', 'in:user,worker,client,admin'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'referral_code' => ['nullable', 'string', 'max:100'],
         ]);
 
         $referrer = null;
-        if (!empty($validated['referral_code'])) {
+        if (! empty($validated['referral_code'])) {
             $referrer = User::where('referral_code', $validated['referral_code'])->first();
         }
 
@@ -47,9 +49,11 @@ class AuthController extends Controller
 
         $user = User::create([
             'name' => $validated['name'],
-            'username' => '@' . ltrim($validated['username'], '@'),
+            'username' => '@'.ltrim($validated['username'], '@'),
             'email' => $validated['email'],
+            'phone' => $validated['phone'] ?? null,
             'role' => $validated['role'],
+            'status' => 'pending',
             'password' => Hash::make($validated['password']),
             'active_balance' => 0,
             'referral_code' => $referralCode,
@@ -78,8 +82,8 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (!Auth::attempt($credentials, $request->boolean('remember'))) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+            throw ValidationException::withMessages([
                 'email' => 'The provided credentials do not match our records.',
             ]);
         }

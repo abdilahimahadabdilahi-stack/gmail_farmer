@@ -51,8 +51,8 @@
             @forelse($recentTasks as $task)
                 <div data-search-item class="mb-2.5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-slate-950/60 px-4 py-3 last:mb-0">
                     <div class="min-w-0">
-                        <span class="block max-w-full truncate text-sm text-slate-300">{{ $task->proof_url }}</span>
-                        <span class="mt-1 block text-xs text-slate-500" title="{{ $task->created_at?->format('M d, Y h:i A') }}">Submitted {{ $task->created_at?->format('M d, Y') }}</span>
+                        <span class="block max-w-full truncate text-sm text-slate-300">{{ $task->platform ? $task->platform.' · ' : '' }}{{ $task->proof_url ?: $task->account_code }}</span>
+                        <span class="mt-1 block text-xs text-slate-500" title="{{ $task->created_at?->format('M d, Y h:i A') }}">Submitted {{ $task->created_at?->format('M d, Y') }} at {{ $task->created_at?->format('h:i A') }}</span>
                     </div>
                     <span class="rounded-full px-2.5 py-1 text-xs font-medium {{ $task->status === 'approved' ? 'bg-emerald-400/15 text-emerald-300' : ($task->status === 'rejected' ? 'bg-red-400/15 text-red-300' : 'bg-amber-400/15 text-amber-300') }}">
                         {{ $task->status }}
@@ -73,7 +73,10 @@
 
             @forelse($recentWithdrawals as $withdrawal)
                 <div data-search-item class="mb-2.5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-slate-950/60 px-4 py-3 last:mb-0">
-                    <span class="text-sm font-medium text-slate-200">${{ number_format($withdrawal->amount, 2) }} · {{ $withdrawal->payment_method }}</span>
+                    <div class="min-w-0">
+                        <span class="text-sm font-medium text-slate-200">${{ number_format($withdrawal->amount, 2) }} · {{ $withdrawal->payment_method }}</span>
+                        <span class="mt-1 block text-xs text-slate-500">Requested {{ $withdrawal->created_at?->format('M d, Y') }} at {{ $withdrawal->created_at?->format('h:i A') }}</span>
+                    </div>
                     <span class="rounded-full px-2.5 py-1 text-xs font-medium {{ $withdrawal->status === 'paid' ? 'bg-emerald-400/15 text-emerald-300' : ($withdrawal->status === 'rejected' ? 'bg-red-400/15 text-red-300' : 'bg-amber-400/15 text-amber-300') }}">
                         {{ $withdrawal->status }}
                     </span>
@@ -85,5 +88,7 @@
             @endforelse
         </section>
     </div>
+
+    @include('partials.fake-activity')
 </div>
 @endsection

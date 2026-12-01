@@ -8,7 +8,9 @@ use App\Models\Withdrawal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class AdminController extends Controller
 {
@@ -16,7 +18,10 @@ class AdminController extends Controller
     {
         $stats = [
             'total_users' => User::count(),
+            'pending_users' => User::where('status', 'pending')->count(),
             'pending_tasks' => Task::where('status', 'pending')->count(),
+            'completed_tasks' => Task::where('status', 'approved')->count(),
+            'total_earnings' => Task::where('status', 'approved')->sum('reward_amount'),
             'active_users' => User::where('role', 'user')->where('active_balance', '>', 0)->count(),
             'total_paid_out' => Withdrawal::where('status', 'paid')->sum('amount'),
         ];
@@ -27,6 +32,7 @@ class AdminController extends Controller
     public function showTasks()
     {
         $tasks = Task::where('status', 'pending')->with('user')->latest()->paginate(10);
+
         return view('admin.tasks', compact('tasks'));
     }
 
@@ -67,6 +73,7 @@ class AdminController extends Controller
     public function showWithdrawals()
     {
         $withdrawals = Withdrawal::where('status', 'pending')->with('user')->latest()->paginate(10);
+
         return view('admin.withdrawals', compact('withdrawals'));
     }
 
@@ -79,10 +86,40 @@ class AdminController extends Controller
         return back()->with('success', 'Withdrawal marked as paid.');
     }
 
-    public function showUsers()
+    public function showUsers(Request $request)
     {
-        $users = User::latest()->paginate(15);
-        return view('admin.users', compact('users'));
+        $search = trim((string) $request->query('q'));
+        $status = (string) $request->query('status');
+
+        $users = User::query()
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($inner) use ($search) {
+                    $like = '%'.$search.'%';
+                    $inner->where('name', 'like', $like)
+                        ->orWhere('email', 'like', $like)
+                        ->orWhere('username', 'like', $like)
+                        ->orWhere('phone', 'like', $like)
+                        ->orWhere('status', 'like', $like)
+                        ->orWhere('role', 'like', $like);
+                });
+            })
+            ->when(in_array($status, ['pending', 'approved', 'rejected'], true), function ($query) use ($status) {
+                $query->where('status', $status);
+            })
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        $pendingUsers = User::where('status', 'pending')->count();
+
+        return view('admin.users', compact('users', 'search', 'status', 'pendingUsers'));
+    }
+
+    public function approveUser(User $user)
+    {
+        $user->update(['status' => 'approved']);
+
+        return back()->with('success', 'User approved.');
     }
 
     public function editUser(User $user)
@@ -94,16 +131,18 @@ class AdminController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'username' => ['required', 'string', 'alpha_dash', 'max:30', 'unique:users,username,' . $user->id],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email,' . $user->id],
+            'username' => ['required', 'string', 'alpha_dash', 'max:30', 'unique:users,username,'.$user->id],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$user->id],
+            'phone' => ['nullable', 'string', 'regex:/^\d{9,12}$/'],
             'role' => ['required', Rule::in(['user', 'admin'])],
+            'status' => ['required', Rule::in(['pending', 'approved', 'rejected'])],
             'active_balance' => ['required', 'numeric', 'min:0'],
             'password' => ['nullable', 'string', 'min:8'],
         ]);
 
         $data = collect($validated)->except('password')->toArray();
-        $data['username'] = '@' . ltrim($data['username'], '@');
-        if (!empty($validated['password'])) {
+        $data['username'] = '@'.ltrim($data['username'], '@');
+        if (! empty($validated['password'])) {
             $data['password'] = Hash::make($validated['password']);
         }
 
@@ -128,9 +167,18 @@ class AdminController extends Controller
     public function updateTask(Request $request, Task $task)
     {
         $validated = $request->validate([
-            'proof_url' => ['required', 'url', 'max:2048', 'unique:tasks,proof_url,' . $task->id],
+            'proof_url' => ['nullable', 'url', 'max:2048', 'unique:tasks,proof_url,'.$task->id],
+            'proof_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'rejection_reason' => ['nullable', 'string', 'max:1000'],
         ]);
+
+        if ($request->hasFile('proof_image')) {
+            if ($task->proof_image) {
+                Storage::disk('public')->delete($task->proof_image);
+            }
+
+            $validated['proof_image'] = $request->file('proof_image')->store('task-proofs', 'public');
+        }
 
         $task->update($validated);
 
@@ -164,16 +212,19 @@ class AdminController extends Controller
     public function updateWithdrawal(Request $request, Withdrawal $withdrawal)
     {
         $validated = $request->validate([
-            'amount' => ['required', 'numeric', 'min:0.30'],
+            'amount' => ['required', 'numeric', 'min:1', 'max:1'],
             'payment_method' => ['required', Rule::in(['Zaad', 'Edahab', 'EVC Plus'])],
             'phone_number' => ['required', 'string', 'regex:/^\d{9,12}$/'],
             'status' => ['required', Rule::in(['pending', 'paid', 'rejected'])],
+        ], [
+            'amount.min' => 'Withdrawals are limited to exactly $1.00 per request.',
+            'amount.max' => 'Withdrawals are limited to exactly $1.00 per request.',
         ]);
 
         $prefixes = ['Zaad' => '063', 'Edahab' => '065', 'EVC Plus' => '061'];
-        if (!str_starts_with($validated['phone_number'], $prefixes[$validated['payment_method']])) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'phone_number' => "{$validated['payment_method']} requires a phone number starting with {$prefixes[$validated['payment_method']]}."
+        if (! str_starts_with($validated['phone_number'], $prefixes[$validated['payment_method']])) {
+            throw ValidationException::withMessages([
+                'phone_number' => "{$validated['payment_method']} requires a phone number starting with {$prefixes[$validated['payment_method']]}.",
             ]);
         }
 
@@ -187,14 +238,14 @@ class AdminController extends Controller
                 $user->increment('active_balance', $locked->amount);
             } elseif ($oldStatus === 'rejected' && in_array($newStatus, ['pending', 'paid'], true)) {
                 if ((float) $user->active_balance < (float) $validated['amount']) {
-                    throw \Illuminate\Validation\ValidationException::withMessages(['amount' => 'Insufficient balance to restore this withdrawal.']);
+                    throw ValidationException::withMessages(['amount' => 'Insufficient balance to restore this withdrawal.']);
                 }
                 $user->decrement('active_balance', $validated['amount']);
             } elseif ($oldStatus === 'pending' && $newStatus === 'pending') {
                 $difference = (float) $validated['amount'] - (float) $locked->amount;
                 if ($difference > 0) {
                     if ((float) $user->active_balance < $difference) {
-                        throw \Illuminate\Validation\ValidationException::withMessages(['amount' => 'Insufficient active balance.']);
+                        throw ValidationException::withMessages(['amount' => 'Insufficient active balance.']);
                     }
                     $user->decrement('active_balance', $difference);
                 } elseif ($difference < 0) {
@@ -219,5 +270,34 @@ class AdminController extends Controller
         });
 
         return redirect()->route('admin.withdrawals')->with('success', 'Withdrawal deleted.');
+    }
+
+    public function report()
+    {
+        $report = [
+            'total_tasks_completed' => Task::where('status', 'approved')->count(),
+            'total_earnings_generated' => Task::where('status', 'approved')->sum('reward_amount'),
+            'pending_tasks' => Task::where('status', 'pending')->count(),
+            'rejected_tasks' => Task::where('status', 'rejected')->count(),
+            'total_users' => User::count(),
+            'pending_users' => User::where('status', 'pending')->count(),
+            'total_withdrawn' => Withdrawal::where('status', 'paid')->sum('amount'),
+            'pending_withdrawals' => Withdrawal::where('status', 'pending')->sum('amount'),
+        ];
+
+        $platformBreakdown = Task::where('status', 'approved')
+            ->selectRaw('COALESCE(platform, \'Account tasks\') as platform_name, COUNT(*) as total_tasks, SUM(reward_amount) as total_earnings')
+            ->groupBy('platform_name')
+            ->orderByDesc('total_tasks')
+            ->get();
+
+        $dailyBreakdown = Task::where('status', 'approved')
+            ->selectRaw('DATE(created_at) as activity_day, COUNT(*) as total_tasks, SUM(reward_amount) as total_earnings')
+            ->groupBy('activity_day')
+            ->orderByDesc('activity_day')
+            ->take(14)
+            ->get();
+
+        return view('admin.report', compact('report', 'platformBreakdown', 'dailyBreakdown'));
     }
 }

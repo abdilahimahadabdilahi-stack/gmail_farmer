@@ -22,6 +22,8 @@ class DatabaseSeeder extends Seeder
             'email' => 'admin@gmailfarmer.test',
             'password' => Hash::make('admin123'),
             'role' => 'admin',
+            'status' => 'approved',
+            'phone' => '0612345678',
             'referral_code' => 'ADMINMAX01',
         ]);
 
@@ -31,6 +33,8 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@gmailfarmer.test',
             'password' => Hash::make('password'),
             'role' => 'user',
+            'status' => 'approved',
+            'phone' => '0631234567',
             'referral_code' => 'TESTUSER01',
         ]);
     }

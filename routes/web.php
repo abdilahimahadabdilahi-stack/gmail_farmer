@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\WithdrawalController;
 use Illuminate\Support\Facades\Route;
@@ -13,13 +14,16 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])->name('register.store');
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.store');
+
+    Route::get('/forgot-password', [PasswordResetController::class, 'showRequestForm'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendCode'])->name('password.email');
+    Route::get('/forgot-password/verify', [PasswordResetController::class, 'showVerifyForm'])->name('password.verify.form');
+    Route::post('/forgot-password/verify', [PasswordResetController::class, 'reset'])->name('password.verify');
 });
 
-Route::post('/logout', [AuthController::class, 'logout'])
-    ->middleware('auth')
-    ->name('logout');
-
 Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
     Route::get('/dashboard', function () {
         $user = auth()->user();
 
@@ -53,22 +57,30 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'index'])->name('dashboard');
+    Route::get('/report', [AdminController::class, 'report'])->name('report');
 
-    Route::get('/tasks', [AdminController::class, 'showTasks'])->name('tasks');
-    Route::post('/tasks/{id}/approve', [AdminController::class, 'approveTask'])->name('tasks.approve');
-    Route::post('/tasks/{id}/reject', [AdminController::class, 'rejectTask'])->name('tasks.reject');
-    Route::get('/tasks/{task}/edit', [AdminController::class, 'editTask'])->name('tasks.edit');
-    Route::put('/tasks/{task}', [AdminController::class, 'updateTask'])->name('tasks.update');
-    Route::delete('/tasks/{task}', [AdminController::class, 'destroyTask'])->name('tasks.destroy');
+    Route::prefix('tasks')->name('tasks.')->group(function () {
+        Route::get('/', [AdminController::class, 'showTasks'])->name('index');
+        Route::post('/{task}/approve', [AdminController::class, 'approveTask'])->name('approve');
+        Route::post('/{task}/reject', [AdminController::class, 'rejectTask'])->name('reject');
+        Route::get('/{task}/edit', [AdminController::class, 'editTask'])->name('edit');
+        Route::put('/{task}', [AdminController::class, 'updateTask'])->name('update');
+        Route::delete('/{task}', [AdminController::class, 'destroyTask'])->name('destroy');
+    });
 
-    Route::get('/withdrawals', [AdminController::class, 'showWithdrawals'])->name('withdrawals');
-    Route::post('/withdrawals/{id}/paid', [AdminController::class, 'markAsPaid'])->name('withdrawals.paid');
-    Route::get('/withdrawals/{withdrawal}/edit', [WithdrawalController::class, 'editWithdrawal'])->name('withdrawals.edit');
-    Route::put('/withdrawals/{withdrawal}', [WithdrawalController::class, 'updateWithdrawal'])->name('withdrawals.update');
-    Route::delete('/withdrawals/{withdrawal}', [WithdrawalController::class, 'destroyWithdrawal'])->name('withdrawals.destroy');
+    Route::prefix('withdrawals')->name('withdrawals.')->group(function () {
+        Route::get('/', [AdminController::class, 'showWithdrawals'])->name('index');
+        Route::post('/{withdrawal}/paid', [AdminController::class, 'markAsPaid'])->name('paid');
+        Route::get('/{withdrawal}/edit', [AdminController::class, 'editWithdrawal'])->name('edit');
+        Route::put('/{withdrawal}', [AdminController::class, 'updateWithdrawal'])->name('update');
+        Route::delete('/{withdrawal}', [AdminController::class, 'destroyWithdrawal'])->name('destroy');
+    });
 
-    Route::get('/users', [AdminController::class, 'showUsers'])->name('users');
-    Route::get('/users/{user}/edit', [AdminController::class, 'editUser'])->name('users.edit');
-    Route::put('/users/{user}', [AdminController::class, 'updateUser'])->name('users.update');
-    Route::delete('/users/{user}', [AdminController::class, 'destroyUser'])->name('users.destroy');
+    Route::prefix('users')->name('users.')->group(function () {
+        Route::get('/', [AdminController::class, 'showUsers'])->name('index');
+        Route::post('/{user}/approve', [AdminController::class, 'approveUser'])->name('approve');
+        Route::get('/{user}/edit', [AdminController::class, 'editUser'])->name('edit');
+        Route::put('/{user}', [AdminController::class, 'updateUser'])->name('update');
+        Route::delete('/{user}', [AdminController::class, 'destroyUser'])->name('destroy');
+    });
 });

@@ -14,6 +14,9 @@
         <p class="mt-2 text-sm text-slate-400">
             Active balance: ${{ number_format(auth()->user()->active_balance, 2) }}
         </p>
+        <div class="mt-3 rounded-md border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">
+            Withdrawals are limited to exactly <strong>$1.00</strong> per request.
+        </div>
 
         @if ($errors->any())
             <div class="mt-4 rounded-md border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
@@ -30,8 +33,8 @@
             @method('PUT')
 
             <label class="block text-sm">
-                Amount
-                <input type="number" step="0.01" min="0.30" name="amount"
+                Amount ($1.00 only)
+                <input type="number" step="0.01" min="1" max="1" name="amount"
                     value="{{ old('amount', $withdrawal->amount) }}" required
                     class="mt-2 w-full rounded-md border border-white/10 bg-slate-950 px-3 py-2 text-white">
             </label>

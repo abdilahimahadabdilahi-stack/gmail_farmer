@@ -28,11 +28,13 @@ class UserFactory extends Factory
 
         return [
             'name' => $name,
-            'username' => '@' . fake()->unique()->userName(),
+            'username' => '@'.fake()->unique()->userName(),
             'email' => fake()->unique()->safeEmail(),
+            'phone' => fake()->optional()->numerify('06#########'),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'role' => 'user',
+            'status' => 'approved',
             'active_balance' => 0,
             'referral_code' => Str::upper(Str::random(10)),
             'referred_by' => null,

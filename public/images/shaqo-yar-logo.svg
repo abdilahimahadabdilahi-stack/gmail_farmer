@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="80" viewBox="0 0 360 80" role="img" aria-label="shaqo-yar">
+  <defs>
+    <linearGradient id="logoBg" x1="8" y1="8" x2="72" y2="72" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6ee7b7"/>
+      <stop offset="0.52" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="logoShine" x1="14" y1="10" x2="68" y2="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(8 8)">
+    <rect x="0" y="0" width="64" height="64" rx="17" fill="url(#logoBg)"/>
+    <rect x="0" y="0" width="64" height="64" rx="17" fill="url(#logoShine)"/>
+    <path d="M42.5 20.5c-2.6-2-5.8-3-9.7-3-7.1 0-11.8 3.7-11.8 9.1 0 4.9 3.5 7.5 10.2 9.1 5.2 1.2 6.9 2.2 6.9 4.4 0 2.4-2.2 3.9-5.7 3.9-3.4 0-6.4-1.3-8.8-3.5l-4.1 6.1c3.1 2.9 7.5 4.5 12.8 4.5 7.7 0 12.8-3.8 12.8-9.7 0-5.1-3.4-7.7-10.5-9.4-4.9-1.2-6.6-2.1-6.6-4.2 0-2.1 1.9-3.4 5-3.4 2.8 0 5.2.9 7.3 2.6l4.2-6.5z" fill="#022c22"/>
+    <path d="M43.5 42.5l4.2 4.2 8.3-9.6" fill="none" stroke="#ecfdf5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="92" y="43" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="30" font-weight="800" letter-spacing="-1" fill="#f8fafc">shaqo<tspan fill="#34d399">-yar</tspan></text>
+  <text x="93" y="61" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="10.5" font-weight="600" letter-spacing="2.4" fill="#94a3b8">SOCIAL MICRO-TASKS</text>
+</svg>

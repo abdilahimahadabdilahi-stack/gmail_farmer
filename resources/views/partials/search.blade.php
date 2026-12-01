@@ -1,4 +1,7 @@
-<form method="GET" action="{{ request()->url() }}" role="search" data-page-search data-search-home="{{ route('home') }}" class="flex w-full items-center gap-2 sm:w-auto">
+<form method="GET" action="{{ request()->url() }}" role="search" data-page-search data-search-home="{{ route('home') }}" data-server-search="{{ request()->routeIs('admin.users.*') ? '1' : '0' }}" class="flex w-full items-center gap-2 sm:w-auto">
+    @if(request()->filled('status'))
+        <input type="hidden" name="status" value="{{ request('status') }}">
+    @endif
     <label for="site-search" class="sr-only">Search this page</label>
     <div class="relative w-full sm:w-64">
         <input id="site-search" name="q" type="search" value="{{ request('q') }}" placeholder="Search this page..." autocomplete="off" class="w-full rounded-lg border border-white/10 bg-slate-900/80 py-2 pl-9 pr-3 text-sm text-slate-200 placeholder:text-slate-500 transition focus:border-emerald-400/50 focus:outline-none focus:ring-2 focus:ring-emerald-400/20">
@@ -13,6 +16,7 @@
     }
 
     const input = form.querySelector('input[name="q"]');
+    const serverSearch = form.dataset.serverSearch === '1';
 
     function searchableElements() {
         return Array.from(document.querySelectorAll('main table tbody tr, main [data-search-item]'));
@@ -34,6 +38,10 @@
             url.searchParams.set('q', value.trim());
         }
         window.history.replaceState(null, '', url.toString());
+    }
+
+    if (serverSearch) {
+        return;
     }
 
     input.addEventListener('input', function () {

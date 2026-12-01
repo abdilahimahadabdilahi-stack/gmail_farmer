@@ -17,6 +17,8 @@ class WithdrawalController extends Controller
         'EVC Plus' => '061',
     ];
 
+    public const WITHDRAWAL_AMOUNT = 1.00;
+
     public function index(Request $request)
     {
         $withdrawals = $request->user()
@@ -125,9 +127,12 @@ class WithdrawalController extends Controller
     private function validateWithdrawalRequest(Request $request): array
     {
         return $request->validate([
-            'amount' => ['required', 'numeric', 'min:0.30'],
+            'amount' => ['required', 'numeric', 'min:1', 'max:1'],
             'payment_method' => ['required', Rule::in(array_keys(self::PAYMENT_PREFIXES))],
             'phone_number' => ['required', 'string', 'regex:/^\d{9,12}$/'],
+        ], [
+            'amount.min' => 'Withdrawals are limited to exactly $1.00 per request.',
+            'amount.max' => 'Withdrawals are limited to exactly $1.00 per request.',
         ]);
     }
 
@@ -135,7 +140,7 @@ class WithdrawalController extends Controller
     {
         $requiredPrefix = self::PAYMENT_PREFIXES[$paymentMethod] ?? null;
 
-        if ($requiredPrefix && !str_starts_with($phoneNumber, $requiredPrefix)) {
+        if ($requiredPrefix && ! str_starts_with($phoneNumber, $requiredPrefix)) {
             throw ValidationException::withMessages([
                 'phone_number' => "{$paymentMethod} requires a phone number starting with {$requiredPrefix}.",
             ]);

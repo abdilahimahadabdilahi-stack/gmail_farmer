@@ -16,13 +16,13 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
-            <a href="{{ route('tasks.index') }}"
+            <a href="{{ route('admin.report') }}"
                class="inline-flex items-center rounded-lg bg-emerald-400 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-300">
-                Submit proof
+                Summary report
             </a>
-            <a href="{{ route('withdrawals.index') }}"
+            <a href="{{ route('admin.users.index', ['status' => 'pending']) }}"
                class="inline-flex items-center rounded-lg border border-white/15 bg-slate-900/80 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-white/30 hover:bg-slate-800">
-                Withdrawals
+                Pending users ({{ $stats['pending_users'] }})
             </a>
         </div>
     </div>
@@ -30,18 +30,23 @@
     {{-- 4 Stats Cards (Sida Admin Overview oo kale) --}}
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
         <div class="rounded-xl border border-white/10 bg-slate-900/70 p-5 shadow-sm">
-            <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Active balance</p>
-            <p class="mt-3 text-3xl font-bold text-emerald-400">${{ number_format(auth()->user()->active_balance, 2) }}</p>
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Total users</p>
+            <p class="mt-3 text-3xl font-bold text-white">{{ $stats['total_users'] }}</p>
         </div>
 
         <div class="rounded-xl border border-white/10 bg-slate-900/70 p-5 shadow-sm">
-            <p class="text-xs font-medium uppercase tracking-wider text-slate-400">On hold</p>
-            <p class="mt-3 text-3xl font-bold text-amber-300">${{ number_format(auth()->user()->hold_balance, 2) }}</p>
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Pending approvals</p>
+            <p class="mt-3 text-3xl font-bold text-amber-300">{{ $stats['pending_users'] }}</p>
         </div>
 
         <div class="rounded-xl border border-white/10 bg-slate-900/70 p-5 shadow-sm">
-            <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Tasks submitted</p>
-            <p class="mt-3 text-3xl font-bold text-white">{{ auth()->user()->tasks()->count() }}</p>
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Tasks completed</p>
+            <p class="mt-3 text-3xl font-bold text-emerald-400">{{ $stats['completed_tasks'] }}</p>
+        </div>
+
+        <div class="rounded-xl border border-white/10 bg-slate-900/70 p-5 shadow-sm">
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Earnings generated</p>
+            <p class="mt-3 text-3xl font-bold text-emerald-400">${{ number_format($stats['total_earnings'], 2) }}</p>
         </div>
     </div>
 
@@ -90,5 +95,7 @@
             @endforelse
         </section>
     </div>
+
+    @include('partials.fake-activity')
 </div>
 @endsection
