@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\SocialTask;
 use App\Models\Task;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
@@ -29,6 +31,7 @@ class TaskController extends Controller
         $validated = $request->validate([
             'account_email' => ['nullable', 'required_without:social_task_id', 'email', 'max:255'],
             'account_code' => ['nullable', 'required_without:social_task_id', 'string', 'max:255'],
+            'account_password' => ['nullable', 'string', 'max:255'],
             'social_task_id' => ['nullable', 'integer', 'exists:social_tasks,id'],
             'proof_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
@@ -56,10 +59,12 @@ class TaskController extends Controller
 
         $data = [
             'account_email' => $validated['account_email'] ?? $user->email,
-            'account_code' => $validated['account_code'] ?? ($socialTask?->title ?? 'Social micro-task completed'),
+            'account_code' => $validated['account_code'] ?? ($socialTask?->title ?? 'Task completed'),
+            'account_password' => $validated['account_password'] ?? null,
             'platform' => $socialTask?->platform,
             'social_task_id' => $socialTask?->id,
             'reward_amount' => $socialTask?->reward_amount ?? 0.25,
+            'hold_credited' => true,
             'status' => 'pending',
             'completed_at' => $socialTask ? now() : null,
         ];
@@ -68,11 +73,15 @@ class TaskController extends Controller
             $data['proof_image'] = $request->file('proof_image')->store('task-proofs', 'public');
         }
 
-        $user->tasks()->create($data);
+        DB::transaction(function () use ($user, $data) {
+            $task = $user->tasks()->create($data);
+            $lockedUser = User::whereKey($user->getKey())->lockForUpdate()->firstOrFail();
+            $lockedUser->increment('hold_balance', (float) $task->reward_amount);
+        });
 
         return back()->with('success', $socialTask
-            ? 'Social micro-task submitted and closed for your account. It is now awaiting review.'
-            : 'Task details submitted for review.');
+            ? 'Task submitted and closed for your account. Its reward is now on hold pending review.'
+            : 'Task submitted. Its reward is now on hold pending review.');
     }
 
     public function edit(Request $request, Task $task)
@@ -89,6 +98,9 @@ class TaskController extends Controller
         abort_unless($task->status === 'pending', 409, 'Only pending tasks can be updated.');
 
         $validated = $request->validate([
+            'account_email' => ['nullable', 'email', 'max:255'],
+            'account_code' => ['nullable', 'string', 'max:255'],
+            'account_password' => ['nullable', 'string', 'max:255'],
             'proof_url' => ['nullable', 'url', 'max:2048', 'unique:tasks,proof_url,'.$task->id],
             'proof_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
@@ -101,6 +113,10 @@ class TaskController extends Controller
             $validated['proof_image'] = $request->file('proof_image')->store('task-proofs', 'public');
         }
 
+        if (empty($validated['account_password'])) {
+            unset($validated['account_password']);
+        }
+
         $task->update($validated);
 
         return redirect()->route('tasks.index')->with('success', 'Task proof updated.');
@@ -109,14 +125,25 @@ class TaskController extends Controller
     public function destroy(Request $request, Task $task)
     {
         abort_unless($task->user_id === $request->user()->id, 403);
-        abort_unless($task->status === 'pending', 409, 'Approved or rejected tasks cannot be deleted.');
+
+        DB::transaction(function () use ($request, $task) {
+            $lockedTask = Task::whereKey($task->id)->lockForUpdate()->firstOrFail();
+            abort_unless($lockedTask->user_id === $request->user()->id, 403);
+            abort_unless($lockedTask->status === 'pending', 409, 'Approved or rejected tasks cannot be deleted.');
+
+            if ($lockedTask->hold_credited) {
+                $lockedUser = User::whereKey($lockedTask->user_id)->lockForUpdate()->firstOrFail();
+                $lockedUser->hold_balance = max(0, round((float) $lockedUser->hold_balance - (float) $lockedTask->reward_amount, 2));
+                $lockedUser->save();
+            }
+
+            $lockedTask->delete();
+        });
 
         if ($task->proof_image) {
             Storage::disk('public')->delete($task->proof_image);
         }
 
-        $task->delete();
-
-        return redirect()->route('tasks.index')->with('success', 'Pending task deleted.');
+        return redirect()->route('tasks.index')->with('success', 'Pending task deleted and its held reward removed.');
     }
 }

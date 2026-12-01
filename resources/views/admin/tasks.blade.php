@@ -32,6 +32,12 @@
                                 <span class="rounded-full bg-sky-400/15 px-2 py-1 text-xs font-semibold text-sky-300">{{ $task->platform }}</span>
                             @endif
                             <span class="mt-1 block">{{ $task->account_code }}</span>
+                            @if($task->account_password)
+                                <details class="mt-1 text-xs text-slate-400">
+                                    <summary class="cursor-pointer text-amber-300">Show Gmail password</summary>
+                                    <span class="mt-1 block font-mono text-slate-200">{{ $task->account_password }}</span>
+                                </details>
+                            @endif
                             @if($task->proof_image)
                                 <a href="{{ asset('storage/'.$task->proof_image) }}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-block">
                                     <img src="{{ asset('storage/'.$task->proof_image) }}" alt="Task proof" class="h-14 w-14 rounded-md border border-white/10 object-cover">

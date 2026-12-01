@@ -99,11 +99,6 @@
 
         .hm-about-contact { border-top: 1px solid rgba(255, 255, 255, .10); background: rgba(255, 255, 255, .02); }
         .hm-about-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
-        .hm-contact-list { display: flex; flex-direction: column; gap: 12px; margin-top: 22px; }
-        .hm-contact-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 18px; border: 1px solid rgba(255, 255, 255, .10); border-radius: 12px; background: rgba(15, 23, 42, .6); }
-        .hm-contact-label { display: block; color: #64748b; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
-        .hm-contact-value { display: block; margin-top: 5px; color: #f8fafc; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
-        .hm-contact-value:hover { color: #34d399; }
         .hm-socials { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
         .hm-social { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid rgba(255, 255, 255, .12); border-radius: 10px; background: rgba(15, 23, 42, .7); color: #e2e8f0; font-size: 14px; font-weight: 600; }
         .hm-social:hover { border-color: rgba(52, 211, 153, .45); color: #6ee7b7; background: rgba(52, 211, 153, .08); }
@@ -156,7 +151,6 @@
             <a href="{{ route('home') }}" class="hm-brand"><img src="{{ asset(config('site.logo')) }}" alt="shaqo-yar"></a>
             <div class="hm-nav-actions">
                 <a href="#about" class="hm-nav-link">About</a>
-                <a href="#contact" class="hm-nav-link">Contact</a>
                 <a href="{{ route('login') }}" class="hm-nav-link">Log in</a>
                 <a href="{{ route('register') }}" class="hm-nav-cta">Create account</a>
             </div>
@@ -285,46 +279,34 @@
                 <div class="hm-about-grid">
                     <div>
                         <p class="hm-section-label">About us</p>
-                        <h2 class="hm-section-title">A simple reward platform built for social micro-tasks</h2>
+                        <h2 class="hm-section-title">A simple reward platform built for tasks</h2>
+                        <p class="hm-section-label">English</p>
                         <p class="hm-section-copy">
-                            shaqo-yar helps members earn small, transparent rewards by completing verified social micro-tasks on
-                            Instagram, Facebook, and Telegram. Every submission is reviewed by an admin, every payout goes through
-                            Zaad, Edahab, or EVC Plus, and withdrawals are limited to exactly $1.00 per request.
+                            shaqo-yar helps members earn small, transparent rewards by completing verified micro-tasks on social media platforms such as Instagram, Facebook, and Telegram. Every submission is reviewed by an admin, every payout goes through Zaad, Edahab, or EVC Plus, and withdrawals are limited to exactly $1.00 per request.
                         </p>
                         <p class="hm-section-copy">
-                            We keep the workflow clear: submit your proof (including an image when needed), track your review
-                            status by day and time, and cash out your approved balance.
+                            We keep the process clear: submit your proof (including an image when needed), follow the review status by day and time, and then collect your approved money.
                         </p>
-                    </div>
-                    <div id="contact">
-                        <p class="hm-section-label">Contact admin</p>
-                        <h2 class="hm-section-title">Need help? Reach the admin directly</h2>
-                        <p class="hm-section-copy">For account reviews, task questions, or withdrawal support, contact the admin team.</p>
-                        <div class="hm-contact-list">
-                            <div class="hm-contact-card">
-                                <span>
-                                    <span class="hm-contact-label">Admin email</span>
-                                    <a class="hm-contact-value" href="mailto:{{ config('site.admin_email') }}">{{ config('site.admin_email') }}</a>
-                                </span>
-                                <span aria-hidden="true">@</span>
-                            </div>
-                            <div class="hm-contact-card">
-                                <span>
-                                    <span class="hm-contact-label">Admin phone</span>
-                                    <a class="hm-contact-value" href="tel:{{ preg_replace('/[^0-9+]/', '', config('site.admin_phone')) }}">{{ config('site.admin_phone') }}</a>
-                                </span>
-                                <span aria-hidden="true">#</span>
-                            </div>
+
+                        <div style="margin-top: 28px; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, .10);">
+                            <p class="hm-section-label">Somali</p>
+                            <p class="hm-section-copy">
+                                shaqo-yar waxay xubnaha ka caawisaa inay kasbadaan abaal-marinno yaryar oo hufan iyagoo dhammaystiraya hawlaha yaryar ee xaqiijinta leh ee baraha bulshada sida Instagram, Facebook, iyo Telegram. Soo-gudbin kasta waxaa dib u eegis ku sameeya admin, lacag-bixin kasta waxay martaa Zaad, Edahab, ama EVC Plus, lacag-bixinnadana waxaa lagu xaddiday $1.00 oo keliya codsi kasta.
+                            </p>
+                            <p class="hm-section-copy">
+                                Waxaan hawsha u haynaa mid cad: soo gudbi caddayntaada (oo ay ku jirto sawir marka loo baahdo), la soco heerka dib-u-eegista maalin iyo waqti ahaan, kadibna ka qaado lacagtaada la ansixiyay.
+                            </p>
                         </div>
+                    </div>
+                    <div>
+                        <p class="hm-section-label">Your profile links</p>
+                        <h2 class="hm-section-title">Add your personal social media links</h2>
+                        <p class="hm-section-copy">After signing in, save your own TikTok, YouTube, Instagram, and Facebook profile links from your account. Your links are private to your profile and available for admin review when needed.</p>
                         <div class="hm-socials">
-                            <a class="hm-social" href="{{ config('site.social.tiktok') }}" target="_blank" rel="noopener noreferrer">
-                                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5.82a5.4 5.4 0 0 1-1.1-3.32h-3.1v13.02a2.7 2.7 0 1 1-2.7-2.7c.28 0 .55.04.8.12V9.77a5.88 5.88 0 0 0-.8-.06 5.86 5.86 0 1 0 5.86 5.86V9.2a8.6 8.6 0 0 0 4.3 1.15V7.24a5.36 5.36 0 0 1-3.26-1.42Z"/></svg>
-                                TikTok
-                            </a>
-                            <a class="hm-social" href="{{ config('site.social.youtube') }}" target="_blank" rel="noopener noreferrer">
-                                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.12C19.5 3.57 12 3.57 12 3.57s-7.5 0-9.4.51A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.12c1.9.51 9.4.51 9.4.51s7.5 0 9.4-.51a3 3 0 0 0 2.1-2.12A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.2 3.6-6.2 3.6Z"/></svg>
-                                YouTube
-                            </a>
+                            <span class="hm-social">TikTok</span>
+                            <span class="hm-social">YouTube</span>
+                            <span class="hm-social">Instagram</span>
+                            <span class="hm-social">Facebook</span>
                         </div>
                     </div>
                 </div>
@@ -334,10 +316,9 @@
 
     <footer class="hm-footer">
         <div class="hm-footer-inner">
-            <p>shaqo-yar · Admin: {{ config('site.admin_email') }} · {{ config('site.admin_phone') }}</p>
+            <p>shaqo-yar · TASKS</p>
             <div class="hm-footer-links">
                 <a href="#about">About</a>
-                <a href="#contact">Contact</a>
                 <a href="{{ route('login') }}">Log in</a>
                 <a href="{{ route('register') }}">Register</a>
             </div>

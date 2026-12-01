@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\TaskController;
+use App\Http\Controllers\UserSocialLinkController;
 use App\Http\Controllers\WithdrawalController;
 use Illuminate\Support\Facades\Route;
 
@@ -38,6 +39,9 @@ Route::middleware('auth')->group(function () {
         ]);
     })->name('dashboard');
 
+    Route::get('/social-links', [UserSocialLinkController::class, 'edit'])->name('social-links.edit');
+    Route::put('/social-links', [UserSocialLinkController::class, 'update'])->name('social-links.update');
+
     Route::prefix('tasks')->name('tasks.')->group(function () {
         Route::get('/', [TaskController::class, 'index'])->name('index');
         Route::post('/', [TaskController::class, 'store'])->name('store');
@@ -58,6 +62,8 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'index'])->name('dashboard');
     Route::get('/report', [AdminController::class, 'report'])->name('report');
+
+    Route::get('/social-links', [AdminController::class, 'socialLinks'])->name('social-links.index');
 
     Route::prefix('tasks')->name('tasks.')->group(function () {
         Route::get('/', [AdminController::class, 'showTasks'])->name('index');

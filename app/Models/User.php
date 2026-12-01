@@ -9,8 +9,9 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 
-#[Fillable(['name', 'username', 'email', 'phone', 'password', 'role', 'status', 'active_balance', 'hold_balance', 'referral_code', 'referred_by'])]
+#[Fillable(['name', 'username', 'email', 'phone', 'social_tiktok', 'social_youtube', 'social_instagram', 'social_facebook', 'password', 'role', 'status', 'active_balance', 'hold_balance', 'referral_code', 'referred_by'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -50,5 +51,32 @@ class User extends Authenticatable
     public function referrals()
     {
         return $this->hasMany(User::class, 'referred_by');
+    }
+
+    public function socialLinks(): Collection
+    {
+        return collect([
+            'TikTok' => $this->social_tiktok,
+            'YouTube' => $this->social_youtube,
+            'Instagram' => $this->social_instagram,
+            'Facebook' => $this->social_facebook,
+        ])
+            ->filter(fn (?string $url) => filled($url))
+            ->map(fn (string $url, string $platform) => (object) [
+                'platform' => $platform,
+                'url' => $url,
+            ])
+            ->values();
+    }
+
+    public function scopeWithSocialLinks($query)
+    {
+        return $query->where(function ($query) {
+            foreach (['social_tiktok', 'social_youtube', 'social_instagram', 'social_facebook'] as $column) {
+                $query->orWhere(function ($inner) use ($column) {
+                    $inner->whereNotNull($column)->where($column, '!=', '');
+                });
+            }
+        });
     }
 }

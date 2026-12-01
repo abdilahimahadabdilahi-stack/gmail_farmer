@@ -6,6 +6,7 @@ use App\Models\Task;
 use App\Models\User;
 use App\Models\Withdrawal;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -26,7 +27,17 @@ class AdminController extends Controller
             'total_paid_out' => Withdrawal::where('status', 'paid')->sum('amount'),
         ];
 
-        return view('admin.dashboard', compact('stats'));
+        $socialLinkUsers = User::withSocialLinks()->latest()->take(6)->get();
+        $socialLinkCount = User::withSocialLinks()->count();
+
+        return view('admin.dashboard', compact('stats', 'socialLinkUsers', 'socialLinkCount'));
+    }
+
+    public function socialLinks()
+    {
+        $users = User::withSocialLinks()->latest()->paginate(20);
+
+        return view('admin.social-links', compact('users'));
     }
 
     public function showTasks()
@@ -42,12 +53,28 @@ class AdminController extends Controller
             $task = Task::whereKey($id)->lockForUpdate()->firstOrFail();
             abort_if($task->status !== 'pending', 409, 'Task has already been reviewed.');
 
-            $task->update(['status' => 'approved', 'rejection_reason' => null]);
-            $task->user()->lockForUpdate()->first()->increment('active_balance', 0.25);
+            $reward = (float) $task->reward_amount;
+            $submitter = User::whereKey($task->user_id)->lockForUpdate()->firstOrFail();
 
-            $submitter = $task->user()->lockForUpdate()->first();
+            if ($task->hold_credited) {
+                $submitter->hold_balance = max(0, round((float) $submitter->hold_balance - $reward, 2));
+            }
+
+            $submitter->active_balance = round((float) $submitter->active_balance + $reward, 2);
+            $submitter->save();
+
+            $task->update([
+                'status' => 'approved',
+                'rejection_reason' => null,
+                'hold_credited' => false,
+            ]);
+
             if ($submitter->referred_by) {
-                $submitter->referrer()->lockForUpdate()->first()?->increment('active_balance', 0.025);
+                $commission = round($reward * 0.10, 2);
+
+                if ($commission > 0) {
+                    $submitter->referrer()->lockForUpdate()->first()?->increment('active_balance', $commission);
+                }
             }
         });
 
@@ -61,9 +88,17 @@ class AdminController extends Controller
         DB::transaction(function () use ($validated, $id) {
             $task = Task::whereKey($id)->lockForUpdate()->firstOrFail();
             abort_if($task->status !== 'pending', 409, 'Task has already been reviewed.');
+
+            if ($task->hold_credited) {
+                $submitter = User::whereKey($task->user_id)->lockForUpdate()->firstOrFail();
+                $submitter->hold_balance = max(0, round((float) $submitter->hold_balance - (float) $task->reward_amount, 2));
+                $submitter->save();
+            }
+
             $task->update([
                 'status' => 'rejected',
                 'rejection_reason' => $validated['rejection_reason'],
+                'hold_credited' => false,
             ]);
         });
 
@@ -189,13 +224,26 @@ class AdminController extends Controller
     {
         DB::transaction(function () use ($task) {
             $task = Task::whereKey($task->id)->lockForUpdate()->firstOrFail();
+            $reward = (float) $task->reward_amount;
 
             if ($task->status === 'approved') {
-                $submitter = $task->user()->lockForUpdate()->first();
-                $submitter->decrement('active_balance', 0.25);
+                $submitter = User::whereKey($task->user_id)->lockForUpdate()->firstOrFail();
+                $submitter->active_balance = max(0, round((float) $submitter->active_balance - $reward, 2));
+                $submitter->save();
+
                 if ($submitter->referred_by) {
-                    $submitter->referrer()->lockForUpdate()->first()?->decrement('active_balance', 0.025);
+                    $commission = round($reward * 0.10, 2);
+                    $referrer = $submitter->referrer()->lockForUpdate()->first();
+
+                    if ($referrer && $commission > 0) {
+                        $referrer->active_balance = max(0, round((float) $referrer->active_balance - $commission, 2));
+                        $referrer->save();
+                    }
                 }
+            } elseif ($task->status === 'pending' && $task->hold_credited) {
+                $submitter = User::whereKey($task->user_id)->lockForUpdate()->firstOrFail();
+                $submitter->hold_balance = max(0, round((float) $submitter->hold_balance - $reward, 2));
+                $submitter->save();
             }
 
             $task->delete();
@@ -272,32 +320,47 @@ class AdminController extends Controller
         return redirect()->route('admin.withdrawals')->with('success', 'Withdrawal deleted.');
     }
 
-    public function report()
+    public function report(Request $request)
     {
+        $date = $request->query('date');
+
+        if (! is_string($date) || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || ! Carbon::hasFormat($date, 'Y-m-d')) {
+            $date = null;
+        }
+
+        $taskQuery = Task::query()->when($date, fn ($query) => $query->whereDate('created_at', $date));
+
         $report = [
-            'total_tasks_completed' => Task::where('status', 'approved')->count(),
-            'total_earnings_generated' => Task::where('status', 'approved')->sum('reward_amount'),
-            'pending_tasks' => Task::where('status', 'pending')->count(),
-            'rejected_tasks' => Task::where('status', 'rejected')->count(),
+            'total_tasks_completed' => (clone $taskQuery)->where('status', 'approved')->count(),
+            'total_earnings_generated' => (clone $taskQuery)->where('status', 'approved')->sum('reward_amount'),
+            'pending_tasks' => (clone $taskQuery)->where('status', 'pending')->count(),
+            'rejected_tasks' => (clone $taskQuery)->where('status', 'rejected')->count(),
             'total_users' => User::count(),
             'pending_users' => User::where('status', 'pending')->count(),
             'total_withdrawn' => Withdrawal::where('status', 'paid')->sum('amount'),
             'pending_withdrawals' => Withdrawal::where('status', 'pending')->sum('amount'),
+            'report_date' => $date,
         ];
 
-        $platformBreakdown = Task::where('status', 'approved')
+        $platformBreakdown = (clone $taskQuery)->where('status', 'approved')
             ->selectRaw('COALESCE(platform, \'Account tasks\') as platform_name, COUNT(*) as total_tasks, SUM(reward_amount) as total_earnings')
             ->groupBy('platform_name')
             ->orderByDesc('total_tasks')
             ->get();
 
-        $dailyBreakdown = Task::where('status', 'approved')
+        $dailyBreakdown = (clone $taskQuery)->where('status', 'approved')
             ->selectRaw('DATE(created_at) as activity_day, COUNT(*) as total_tasks, SUM(reward_amount) as total_earnings')
             ->groupBy('activity_day')
             ->orderByDesc('activity_day')
             ->take(14)
             ->get();
 
-        return view('admin.report', compact('report', 'platformBreakdown', 'dailyBreakdown'));
+        $taskRecords = (clone $taskQuery)->where('status', 'approved')
+            ->with('user')
+            ->latest()
+            ->take(25)
+            ->get();
+
+        return view('admin.report', compact('report', 'platformBreakdown', 'dailyBreakdown', 'taskRecords', 'date'));
     }
 }

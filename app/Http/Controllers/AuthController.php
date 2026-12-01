@@ -33,7 +33,6 @@ class AuthController extends Controller
             ],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'regex:/^\d{9,12}$/'],
-            'role' => ['required', 'string', 'in:user,worker,client,admin'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'referral_code' => ['nullable', 'string', 'max:100'],
         ]);
@@ -52,7 +51,7 @@ class AuthController extends Controller
             'username' => '@'.ltrim($validated['username'], '@'),
             'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
-            'role' => $validated['role'],
+            'role' => 'user',
             'status' => 'pending',
             'password' => Hash::make($validated['password']),
             'active_balance' => 0,
@@ -62,10 +61,6 @@ class AuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
-
-        if ($user->role === 'admin') {
-            return redirect('/admin');
-        }
 
         return redirect()->route('dashboard');
     }

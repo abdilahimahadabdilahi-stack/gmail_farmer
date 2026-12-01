@@ -12,9 +12,11 @@ class Task extends Model
         'proof_image',
         'account_email',
         'account_code',
+        'account_password',
         'platform',
         'social_task_id',
         'reward_amount',
+        'hold_credited',
         'status',
         'rejection_reason',
         'completed_at',
@@ -23,7 +25,9 @@ class Task extends Model
     protected function casts(): array
     {
         return [
+            'account_password' => 'encrypted',
             'reward_amount' => 'decimal:2',
+            'hold_credited' => 'boolean',
             'completed_at' => 'datetime',
         ];
     }

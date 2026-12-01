@@ -96,6 +96,37 @@
         </section>
     </div>
 
+    <section class="rounded-xl border border-white/10 bg-slate-900/50 p-5">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <h2 class="text-base font-bold text-white">User social media links</h2>
+                <p class="mt-1 text-sm text-slate-400">Read-only review of personal links submitted by members.</p>
+            </div>
+            <a href="{{ route('admin.social-links.index') }}" class="rounded-lg border border-white/15 bg-slate-900/80 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800">Review links ({{ $socialLinkCount }})</a>
+        </div>
+
+        <div class="mt-4 space-y-2">
+            @forelse ($socialLinkUsers as $socialLinkUser)
+                <div data-search-item class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-slate-950/60 px-4 py-3">
+                    <div class="min-w-0">
+                        <span class="block text-sm font-semibold text-slate-200">{{ $socialLinkUser->name }}</span>
+                        <span class="block text-xs text-slate-500">{{ $socialLinkUser->email }}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        @foreach ($socialLinkUser->socialLinks() as $socialLink)
+                            <a href="{{ $socialLink->url }}" target="_blank" rel="noopener noreferrer"
+                                class="rounded-full bg-sky-400/15 px-2.5 py-1 text-xs font-semibold text-sky-300 hover:underline">
+                                {{ $socialLink->platform }}
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            @empty
+                <p class="rounded-lg border border-dashed border-white/10 p-6 text-center text-sm text-slate-400">No members have saved social media links yet.</p>
+            @endforelse
+        </div>
+    </section>
+
     @include('partials.fake-activity')
 </div>
 @endsection

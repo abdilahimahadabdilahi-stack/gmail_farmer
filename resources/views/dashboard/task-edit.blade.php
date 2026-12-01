@@ -7,6 +7,18 @@
         @csrf
         @method('PUT')
 
+        <label class="block text-sm">Gmail account
+            <input type="email" name="account_email" value="{{ old('account_email', $task->account_email) }}" class="mt-2 w-full rounded-md border border-white/10 bg-slate-950 px-3 py-2">
+        </label>
+
+        <label class="block text-sm">Gmail password <span class="text-slate-400">(leave blank to keep the current password)</span>
+            <input type="password" name="account_password" maxlength="255" class="mt-2 w-full rounded-md border border-white/10 bg-slate-950 px-3 py-2">
+        </label>
+
+        <label class="block text-sm">Details
+            <input type="text" name="account_code" value="{{ old('account_code', $task->account_code) }}" class="mt-2 w-full rounded-md border border-white/10 bg-slate-950 px-3 py-2">
+        </label>
+
         <label class="block text-sm">Proof URL <span class="text-slate-400">(optional)</span>
             <input type="url" name="proof_url" value="{{ old('proof_url', $task->proof_url) }}" class="mt-2 w-full rounded-md border border-white/10 bg-slate-950 px-3 py-2">
         </label>

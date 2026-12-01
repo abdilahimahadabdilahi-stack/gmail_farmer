@@ -7,6 +7,19 @@
         @csrf
         @method('PUT')
 
+        <div class="rounded-lg border border-white/10 bg-slate-950/60 p-4 text-sm">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Submitted account</p>
+            <p class="mt-2 font-semibold text-white">{{ $task->account_email }}</p>
+            <p class="mt-1 text-slate-400">{{ $task->account_code }}</p>
+            <p class="mt-1 text-emerald-300">Reward: ${{ number_format($task->reward_amount, 2) }}</p>
+            @if($task->account_password)
+                <details class="mt-2 text-slate-400">
+                    <summary class="cursor-pointer text-amber-300">Show Gmail password</summary>
+                    <span class="mt-1 block font-mono text-slate-200">{{ $task->account_password }}</span>
+                </details>
+            @endif
+        </div>
+
         <label class="block text-sm">Proof URL <span class="text-slate-400">(optional)</span>
             <input type="url" name="proof_url" value="{{ old('proof_url', $task->proof_url) }}" class="mt-2 w-full rounded-md border border-white/10 bg-slate-950 px-3 py-2">
         </label>

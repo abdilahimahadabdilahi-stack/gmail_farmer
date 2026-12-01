@@ -1,16 +1,62 @@
 @extends('layouts.app')
-@section('title', 'My tasks')
+@section('title', 'Tasks')
 @section('content')
 <div class="space-y-8">
+    <div class="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-5">
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Task center</p>
+            <h1 class="mt-1 text-3xl font-bold tracking-tight text-white">Tasks</h1>
+            <p class="mt-1 max-w-2xl text-sm text-slate-400">
+                Complete a task and submit your proof. Every submission records its reward, date, and time, and the reward is held until admin review.
+            </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+            <div class="rounded-xl border border-white/10 bg-slate-900/70 px-4 py-3">
+                <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Today</p>
+                <p class="mt-1 text-sm font-bold text-white">{{ now()->format('l, M d, Y') }}</p>
+                <p class="text-xs text-slate-400">{{ now()->format('h:i A') }}</p>
+            </div>
+            <div class="rounded-xl border border-amber-400/20 bg-amber-400/10 px-4 py-3">
+                <p class="text-xs font-medium uppercase tracking-wider text-amber-200/70">On hold</p>
+                <p class="mt-1 text-xl font-bold text-amber-300">${{ number_format(auth()->user()->hold_balance, 2) }}</p>
+                <p class="text-xs text-amber-200/60">Waiting for review</p>
+            </div>
+        </div>
+    </div>
+
+    <section class="rounded-xl border border-amber-400/20 bg-amber-400/5 p-5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-amber-300">Gmail creation &amp; submission instructions</p>
+        <h2 class="mt-1 text-xl font-bold text-white">Create a real Gmail and submit it with its password</h2>
+        <ol class="mt-4 space-y-3 text-sm">
+            <li class="rounded-lg border border-white/10 bg-slate-950/50 p-3">
+                <p class="font-semibold text-amber-200">samaynta gmails ka soo samee gmail sax ah</p>
+                <p class="mt-1 text-slate-400">Create a real, valid Gmail account.</p>
+            </li>
+            <li class="rounded-lg border border-white/10 bg-slate-950/50 p-3">
+                <p class="font-semibold text-amber-200">kadib halkan soo gali adigoo racaaya tilmaamaha</p>
+                <p class="mt-1 text-slate-400">Then enter it here by following the instructions.</p>
+            </li>
+            <li class="rounded-lg border border-white/10 bg-slate-950/50 p-3">
+                <p class="font-semibold text-amber-200">kasoo gali qaybta tasks ka gmail ka aad soo samaysay iyo password ka oo sax ah kadib lacag shaqayso</p>
+                <p class="mt-1 text-slate-400">Submit the Gmail account you created and its correct password in the Tasks section, then earn money.</p>
+            </li>
+        </ol>
+    </section>
+
     <div class="grid gap-6 lg:grid-cols-[340px_1fr]">
         <form method="POST" action="{{ route('tasks.store') }}" enctype="multipart/form-data" class="h-fit rounded-lg border border-white/10 bg-slate-900/60 p-5">
             @csrf
-            <h1 class="text-xl font-bold">Submit Task Details</h1>
-            <p class="mt-2 text-xs text-slate-400">Each approved task pays $0.25. Add an image of your proof when available.</p>
+            <h2 class="text-xl font-bold">Submit Task Details</h2>
+            <p class="mt-2 text-xs text-slate-400">Add the Gmail account you created, its valid password, and a clear image of your proof when available. Your submission is dated automatically.</p>
 
             <label class="mt-5 block text-sm">
-                Email
+                Gmail account
                 <input type="email" name="account_email" value="{{ old('account_email') }}" required placeholder="example@gmail.com" class="mt-2 w-full rounded-md border border-white/10 bg-slate-950 px-3 py-2">
+            </label>
+            <label class="mt-4 block text-sm">
+                Gmail password
+                <input type="password" name="account_password" value="{{ old('account_password') }}" required maxlength="255" placeholder="Enter the valid Gmail password" class="mt-2 w-full rounded-md border border-white/10 bg-slate-950 px-3 py-2">
+                <span class="mt-1 block text-xs text-slate-500">Stored encrypted for admin review only.</span>
             </label>
             <label class="mt-4 block text-sm">
                 Details
@@ -24,7 +70,7 @@
         </form>
 
         <div>
-            <h2 class="mb-4 text-xl font-bold">Submitted tasks</h2>
+            <h2 class="mb-4 text-xl font-bold">Your Task Submissions</h2>
             <div class="overflow-x-auto rounded-lg border border-white/10">
                 <table class="w-full text-left text-sm">
                     <thead class="bg-white/5 text-slate-400">
@@ -42,6 +88,7 @@
                             <tr class="border-t border-white/10 bg-slate-900/70">
                                 <td colspan="5" class="px-4 py-2 text-xs font-semibold uppercase tracking-wider text-emerald-300">
                                     {{ $day === 'unknown' ? 'Unknown date' : \Illuminate\Support\Carbon::parse($day)->format('l, M d, Y') }}
+                                    <span class="ml-2 font-medium normal-case tracking-normal text-slate-500">{{ $dayTasks->count() }} submission{{ $dayTasks->count() === 1 ? '' : 's' }}</span>
                                 </td>
                             </tr>
                             @foreach($dayTasks as $task)
@@ -53,6 +100,12 @@
                                         <span class="mt-1 block">{{ $task->account_email }}</span>
                                         @if($task->account_code)
                                             <span class="block text-xs text-slate-500">{{ $task->account_code }}</span>
+                                        @endif
+                                        @if($task->account_password)
+                                            <details class="mt-1 text-xs text-slate-500">
+                                                <summary class="cursor-pointer">Gmail password saved</summary>
+                                                <span class="mt-1 block font-mono text-slate-300">{{ $task->account_password }}</span>
+                                            </details>
                                         @endif
                                         @if($task->proof_image)
                                             <a href="{{ asset('storage/'.$task->proof_image) }}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-block">
@@ -78,6 +131,9 @@
                                         <span class="rounded-full px-2 py-1 {{ $task->status === 'approved' ? 'bg-emerald-400/15 text-emerald-300' : ($task->status === 'rejected' ? 'bg-red-400/15 text-red-300' : 'bg-amber-400/15 text-amber-300') }}">
                                             {{ $task->status }}
                                         </span>
+                                        @if($task->status === 'pending')
+                                            <span class="mt-1 block text-[10px] font-semibold uppercase tracking-wide text-amber-300/80">Reward on hold</span>
+                                        @endif
                                     </td>
                                     <td class="px-4 py-4">
                                         @if($task->status === 'pending')
@@ -110,9 +166,9 @@
     <section class="rounded-xl border border-white/10 bg-slate-900/50 p-5">
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Social micro-tasks</p>
+                <p class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Tasks</p>
                 <h2 class="mt-1 text-xl font-bold text-white">Instagram, Facebook &amp; Telegram actions</h2>
-                <p class="mt-1 text-sm text-slate-400">Complete the action, then submit the micro-task once. It closes immediately for your account and cannot be re-submitted.</p>
+                <p class="mt-1 text-sm text-slate-400">Complete the action, then submit the task once. It closes immediately for your account and cannot be re-submitted. The reward stays on hold until admin review.</p>
             </div>
         </div>
 

@@ -39,18 +39,9 @@
             @enderror
         </label>
 
-        <label class="block text-sm">
-            Role
-            <select name="role" required class="mt-2 w-full rounded-md border border-white/10 bg-slate-950 px-3 py-2">
-                <option value="user" {{ old('role', 'user') === 'user' ? 'selected' : '' }}>User</option>
-                <option value="worker" {{ old('role') === 'worker' ? 'selected' : '' }}>Worker</option>
-                <option value="client" {{ old('role') === 'client' ? 'selected' : '' }}>Client</option>
-                <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Admin</option>
-            </select>
-            @error('role')
-                <p class="mt-1 text-xs text-rose-400">{{ $message }}</p>
-            @enderror
-        </label>
+        <div class="rounded-md border border-white/10 bg-slate-950 px-3 py-2 text-sm text-slate-400">
+            Account type <span class="font-semibold text-slate-200">Standard user</span>
+        </div>
 
         <label class="block text-sm">
             Password
