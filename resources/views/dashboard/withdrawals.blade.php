@@ -28,6 +28,7 @@
         <div class="grid gap-6 lg:grid-cols-[380px_1fr]">
             <form method="POST" action="{{ route('withdrawals.store') }}"
                 class="h-fit overflow-hidden rounded-2xl border border-white/10 bg-slate-900/60 shadow-xl shadow-emerald-950/20">
+                @csrf
                 <div class="border-b border-white/10 bg-gradient-to-br from-emerald-400/10 via-slate-900/40 to-sky-400/10 p-6">
                     <div class="flex items-start justify-between gap-3">
                         <div>

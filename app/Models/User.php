@@ -11,7 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
 
-#[Fillable(['name', 'username', 'email', 'phone', 'social_tiktok', 'social_youtube', 'social_instagram', 'social_facebook', 'password', 'role', 'status', 'active_balance', 'hold_balance', 'referral_code', 'referred_by'])]
+#[Fillable(['name', 'username', 'email', 'phone', 'social_tiktok', 'social_youtube', 'social_instagram', 'social_facebook', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {

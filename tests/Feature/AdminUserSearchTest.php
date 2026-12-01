@@ -53,4 +53,28 @@ class AdminUserSearchTest extends TestCase
 
         $this->assertSame('approved', $pending->fresh()->status);
     }
+
+    public function test_admin_can_update_user_roles_statuses_and_balances(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $user = User::factory()->create();
+
+        $this->actingAs($admin)
+            ->put('/admin/users/'.$user->id, [
+                'name' => 'Updated Member',
+                'username' => 'updatedmember',
+                'email' => 'updated.member@example.com',
+                'phone' => '0612345678',
+                'role' => 'admin',
+                'status' => 'approved',
+                'active_balance' => 25.50,
+            ])
+            ->assertRedirect(route('admin.users.index'));
+
+        $user->refresh();
+
+        $this->assertSame('admin', $user->role);
+        $this->assertSame('approved', $user->status);
+        $this->assertEquals(25.50, (float) $user->active_balance);
+    }
 }

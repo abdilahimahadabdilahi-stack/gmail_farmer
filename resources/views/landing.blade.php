@@ -173,10 +173,6 @@
                         <span class="hm-stat-label">Per approved task</span>
                     </div>
                     <div class="hm-stat">
-                        <span class="hm-stat-value">10%</span>
-                        <span class="hm-stat-label">Referral bonus</span>
-                    </div>
-                    <div class="hm-stat">
                         <span class="hm-stat-value">3</span>
                         <span class="hm-stat-label">Payout methods</span>
                     </div>

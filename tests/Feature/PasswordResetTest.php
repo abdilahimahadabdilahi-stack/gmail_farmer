@@ -67,5 +67,38 @@ class PasswordResetTest extends TestCase
             'password' => 'newpassword123',
             'password_confirmation' => 'newpassword123',
         ])->assertSessionHasErrors('code');
+
+        $this->assertFalse(Hash::check('newpassword123', $user->fresh()->password));
+    }
+
+    public function test_mismatched_code_is_rejected_without_changing_the_password(): void
+    {
+        $user = User::factory()->create(['email' => 'member@gmail.com']);
+
+        DB::table('password_reset_tokens')->insert([
+            'email' => $user->email,
+            'token' => Hash::make('123456'),
+            'created_at' => now(),
+        ]);
+
+        $this->post('/forgot-password/verify', [
+            'email' => $user->email,
+            'code' => '654321',
+            'password' => 'newpassword123',
+            'password_confirmation' => 'newpassword123',
+        ])->assertSessionHasErrors('code');
+
+        $this->assertFalse(Hash::check('newpassword123', $user->fresh()->password));
+        $this->assertDatabaseHas('password_reset_tokens', ['email' => $user->email]);
+    }
+
+    public function test_verification_code_is_not_sent_for_an_unknown_email(): void
+    {
+        Mail::fake();
+
+        $this->post('/forgot-password', ['email' => 'missing@gmail.com'])
+            ->assertSessionHasErrors('email');
+
+        Mail::assertNothingSent();
     }
 }

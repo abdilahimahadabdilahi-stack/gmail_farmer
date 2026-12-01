@@ -18,14 +18,14 @@ Route::get('/', function () {
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->name('register.store');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1')->name('register.store');
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->name('login.store');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1')->name('login.store');
 
     Route::get('/forgot-password', [PasswordResetController::class, 'showRequestForm'])->name('password.request');
-    Route::post('/forgot-password', [PasswordResetController::class, 'sendCode'])->name('password.email');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendCode'])->middleware('throttle:5,1')->name('password.email');
     Route::get('/forgot-password/verify', [PasswordResetController::class, 'showVerifyForm'])->name('password.verify.form');
-    Route::post('/forgot-password/verify', [PasswordResetController::class, 'reset'])->name('password.verify');
+    Route::post('/forgot-password/verify', [PasswordResetController::class, 'reset'])->middleware('throttle:5,1')->name('password.verify');
 });
 
 Route::middleware('auth')->group(function () {

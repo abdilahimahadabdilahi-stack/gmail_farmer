@@ -83,7 +83,7 @@ class AdminController extends Controller
 
         return $request->validate([
             'platform' => ['required', 'string', 'max:50', $platformRule],
-            'url' => ['required', 'url', 'max:2048'],
+            'url' => ['required', 'url:http,https', 'max:2048'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
             'is_active' => ['nullable', 'boolean'],
         ]);
@@ -201,7 +201,7 @@ class AdminController extends Controller
 
     public function approveUser(User $user)
     {
-        $user->update(['status' => 'approved']);
+        $user->forceFill(['status' => 'approved'])->save();
 
         return back()->with('success', 'User approved.');
     }
@@ -230,9 +230,9 @@ class AdminController extends Controller
             $data['password'] = Hash::make($validated['password']);
         }
 
-        $user->update($data);
+        $user->forceFill($data)->save();
 
-        return redirect()->route('admin.users')->with('success', 'User updated.');
+        return redirect()->route('admin.users.index')->with('success', 'User updated.');
     }
 
     public function destroyUser(User $user)
@@ -240,7 +240,7 @@ class AdminController extends Controller
         abort_if($user->id === auth()->id(), 409, 'You cannot delete your own account.');
         $user->delete();
 
-        return redirect()->route('admin.users')->with('success', 'User deleted.');
+        return redirect()->route('admin.users.index')->with('success', 'User deleted.');
     }
 
     public function editTask(Task $task)
@@ -251,8 +251,8 @@ class AdminController extends Controller
     public function updateTask(Request $request, Task $task)
     {
         $validated = $request->validate([
-            'proof_url' => ['nullable', 'url', 'max:2048', 'unique:tasks,proof_url,'.$task->id],
-            'proof_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'proof_url' => ['nullable', 'url:http,https', 'max:2048', 'unique:tasks,proof_url,'.$task->id],
+            'proof_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'mimetypes:image/jpeg,image/png,image/webp', 'extensions:jpg,jpeg,png,webp', 'max:2048'],
             'rejection_reason' => ['nullable', 'string', 'max:1000'],
         ]);
 
@@ -266,7 +266,7 @@ class AdminController extends Controller
 
         $task->update($validated);
 
-        return redirect()->route('admin.tasks')->with('success', 'Task updated.');
+        return redirect()->route('admin.tasks.index')->with('success', 'Task updated.');
     }
 
     public function destroyTask(Task $task)
@@ -298,7 +298,7 @@ class AdminController extends Controller
             $task->delete();
         });
 
-        return redirect()->route('admin.tasks')->with('success', 'Task deleted.');
+        return redirect()->route('admin.tasks.index')->with('success', 'Task deleted.');
     }
 
     public function editWithdrawal(Withdrawal $withdrawal)
@@ -353,7 +353,7 @@ class AdminController extends Controller
             $locked->update($validated);
         });
 
-        return redirect()->route('admin.withdrawals')->with('success', 'Withdrawal updated.');
+        return redirect()->route('admin.withdrawals.index')->with('success', 'Withdrawal updated.');
     }
 
     public function destroyWithdrawal(Withdrawal $withdrawal)
@@ -366,7 +366,7 @@ class AdminController extends Controller
             $locked->delete();
         });
 
-        return redirect()->route('admin.withdrawals')->with('success', 'Withdrawal deleted.');
+        return redirect()->route('admin.withdrawals.index')->with('success', 'Withdrawal deleted.');
     }
 
     public function report(Request $request)

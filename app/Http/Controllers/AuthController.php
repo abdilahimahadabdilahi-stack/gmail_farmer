@@ -46,7 +46,7 @@ class AuthController extends Controller
             $referralCode = Str::upper(Str::random(10));
         } while (User::where('referral_code', $referralCode)->exists());
 
-        $user = User::create([
+        $user = User::query()->forceCreate([
             'name' => $validated['name'],
             'username' => '@'.ltrim($validated['username'], '@'),
             'email' => $validated['email'],

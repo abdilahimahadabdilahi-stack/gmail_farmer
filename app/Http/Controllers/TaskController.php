@@ -27,7 +27,7 @@ class TaskController extends Controller
             'account_email' => ['nullable', 'required_without:social_task_id', 'email', 'max:255'],
             'account_password' => ['nullable', 'string', 'max:255'],
             'social_task_id' => ['nullable', 'integer', 'exists:social_tasks,id'],
-            'proof_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'proof_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'mimetypes:image/jpeg,image/png,image/webp', 'extensions:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
         $user = $request->user();
@@ -95,8 +95,8 @@ class TaskController extends Controller
             'account_email' => ['nullable', 'email', 'max:255'],
             'account_code' => ['nullable', 'string', 'max:255'],
             'account_password' => ['nullable', 'string', 'max:255'],
-            'proof_url' => ['nullable', 'url', 'max:2048', 'unique:tasks,proof_url,'.$task->id],
-            'proof_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'proof_url' => ['nullable', 'url:http,https', 'max:2048', 'unique:tasks,proof_url,'.$task->id],
+            'proof_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'mimetypes:image/jpeg,image/png,image/webp', 'extensions:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
         if ($request->hasFile('proof_image')) {
