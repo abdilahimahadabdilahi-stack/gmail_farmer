@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SocialLink;
 use App\Models\Task;
 use App\Models\User;
 use App\Models\Withdrawal;
@@ -27,17 +28,65 @@ class AdminController extends Controller
             'total_paid_out' => Withdrawal::where('status', 'paid')->sum('amount'),
         ];
 
-        $socialLinkUsers = User::withSocialLinks()->latest()->take(6)->get();
-        $socialLinkCount = User::withSocialLinks()->count();
-
-        return view('admin.dashboard', compact('stats', 'socialLinkUsers', 'socialLinkCount'));
+        return view('admin.dashboard', compact('stats'));
     }
 
     public function socialLinks()
     {
-        $users = User::withSocialLinks()->latest()->paginate(20);
+        $socialLinks = SocialLink::orderBy('sort_order')->orderBy('platform')->get();
 
-        return view('admin.social-links', compact('users'));
+        return view('admin.social-links', compact('socialLinks'));
+    }
+
+    public function storeSocialLink(Request $request)
+    {
+        $validated = $this->validateSocialLink($request);
+
+        SocialLink::create([
+            'platform' => $validated['platform'],
+            'url' => $validated['url'],
+            'sort_order' => $validated['sort_order'] ?? 0,
+            'is_active' => $request->boolean('is_active', true),
+        ]);
+
+        return back()->with('success', 'Social media link added.');
+    }
+
+    public function updateSocialLink(Request $request, SocialLink $socialLink)
+    {
+        $validated = $this->validateSocialLink($request, $socialLink->id);
+
+        $socialLink->update([
+            'platform' => $validated['platform'],
+            'url' => $validated['url'],
+            'sort_order' => $validated['sort_order'] ?? 0,
+            'is_active' => $request->boolean('is_active'),
+        ]);
+
+        return back()->with('success', 'Social media link updated.');
+    }
+
+    public function destroySocialLink(SocialLink $socialLink)
+    {
+        $socialLink->delete();
+
+        return back()->with('success', 'Social media link removed.');
+    }
+
+    private function validateSocialLink(Request $request, ?int $ignoreId = null): array
+    {
+        $platformRule = Rule::unique('social_links', 'platform');
+
+        if ($ignoreId !== null) {
+            $platformRule->ignore($ignoreId);
+        }
+
+        return $request->validate([
+            'platform' => ['required', 'string', 'max:50', $platformRule],
+            'url' => ['required', 'url', 'max:2048'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
     }
 
     public function showTasks()

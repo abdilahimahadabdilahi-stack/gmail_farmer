@@ -17,20 +17,14 @@ class TaskController extends Controller
         $user = $request->user();
 
         $tasks = $user->tasks()->latest()->paginate(10);
-        $socialTasks = SocialTask::where('is_active', true)->orderBy('platform')->get();
-        $completedSocialTaskIds = $user->tasks()
-            ->whereNotNull('social_task_id')
-            ->pluck('social_task_id')
-            ->all();
 
-        return view('dashboard.tasks', compact('tasks', 'socialTasks', 'completedSocialTaskIds'));
+        return view('dashboard.tasks', compact('tasks'));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
             'account_email' => ['nullable', 'required_without:social_task_id', 'email', 'max:255'],
-            'account_code' => ['nullable', 'required_without:social_task_id', 'string', 'max:255'],
             'account_password' => ['nullable', 'string', 'max:255'],
             'social_task_id' => ['nullable', 'integer', 'exists:social_tasks,id'],
             'proof_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
@@ -59,7 +53,7 @@ class TaskController extends Controller
 
         $data = [
             'account_email' => $validated['account_email'] ?? $user->email,
-            'account_code' => $validated['account_code'] ?? ($socialTask?->title ?? 'Task completed'),
+            'account_code' => $socialTask?->title,
             'account_password' => $validated['account_password'] ?? null,
             'platform' => $socialTask?->platform,
             'social_task_id' => $socialTask?->id,

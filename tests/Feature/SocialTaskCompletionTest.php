@@ -33,7 +33,7 @@ class SocialTaskCompletionTest extends TestCase
         $this->assertSame(1, $user->tasks()->where('social_task_id', $socialTask->id)->count());
     }
 
-    public function test_completed_social_task_is_shown_as_closed(): void
+    public function test_social_task_cards_are_not_rendered_on_the_user_tasks_page(): void
     {
         $user = User::factory()->create();
         $socialTask = SocialTask::query()->firstOrFail();
@@ -51,6 +51,8 @@ class SocialTaskCompletionTest extends TestCase
         $this->actingAs($user)
             ->get('/tasks')
             ->assertOk()
-            ->assertSee('Closed / completed');
+            ->assertDontSee('Instagram, Facebook &amp; Telegram actions', false)
+            ->assertDontSee('Closed / completed')
+            ->assertDontSee('name="social_task_id"', false);
     }
 }

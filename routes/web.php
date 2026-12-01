@@ -4,11 +4,17 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\TaskController;
-use App\Http\Controllers\UserSocialLinkController;
 use App\Http\Controllers\WithdrawalController;
+use App\Models\SocialLink;
+use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'landing')->name('home');
+Route::get('/', function () {
+    return view('landing', [
+        'socialLinks' => SocialLink::displayLinks(),
+    ]);
+})->name('home');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
@@ -25,8 +31,12 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::get('/dashboard', function () {
-        $user = auth()->user();
+    Route::get('/dashboard', function (Request $request) {
+        $user = $request->user();
+
+        if (! $user instanceof User) {
+            abort(401);
+        }
 
         if ($user->role === 'admin') {
             return redirect()->route('admin.dashboard');
@@ -38,9 +48,6 @@ Route::middleware('auth')->group(function () {
             'recentWithdrawals' => $user->withdrawals()->latest()->take(5)->get(),
         ]);
     })->name('dashboard');
-
-    Route::get('/social-links', [UserSocialLinkController::class, 'edit'])->name('social-links.edit');
-    Route::put('/social-links', [UserSocialLinkController::class, 'update'])->name('social-links.update');
 
     Route::prefix('tasks')->name('tasks.')->group(function () {
         Route::get('/', [TaskController::class, 'index'])->name('index');
@@ -63,7 +70,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/', [AdminController::class, 'index'])->name('dashboard');
     Route::get('/report', [AdminController::class, 'report'])->name('report');
 
-    Route::get('/social-links', [AdminController::class, 'socialLinks'])->name('social-links.index');
+    Route::prefix('social-links')->name('social-links.')->group(function () {
+        Route::get('/', [AdminController::class, 'socialLinks'])->name('index');
+        Route::post('/', [AdminController::class, 'storeSocialLink'])->name('store');
+        Route::put('/{socialLink}', [AdminController::class, 'updateSocialLink'])->name('update');
+        Route::delete('/{socialLink}', [AdminController::class, 'destroySocialLink'])->name('destroy');
+    });
 
     Route::prefix('tasks')->name('tasks.')->group(function () {
         Route::get('/', [AdminController::class, 'showTasks'])->name('index');

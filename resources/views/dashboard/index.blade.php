@@ -41,29 +41,6 @@
         </div>
     </div>
 
-    <section class="rounded-xl border border-white/10 bg-slate-900/50 p-5">
-        <div class="flex flex-wrap items-end justify-between gap-3">
-            <div>
-                <p class="text-xs font-semibold uppercase tracking-wider text-emerald-400">My profile</p>
-                <h2 class="mt-1 text-base font-bold text-white">My social media links</h2>
-                <p class="mt-1 text-sm text-slate-400">Save your personal TikTok, YouTube, Instagram, and Facebook profile links.</p>
-            </div>
-            <a href="{{ route('social-links.edit') }}" class="rounded-lg border border-white/15 bg-slate-900/80 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800">Manage my links</a>
-        </div>
-
-        @if (auth()->user()->socialLinks()->isNotEmpty())
-            @include('partials.social-links', [
-                'socialLinks' => auth()->user()->socialLinks(),
-                'wrapperClass' => 'mt-4 flex flex-wrap gap-2',
-                'linkClass' => 'inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-950/60 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-emerald-400/40 hover:text-emerald-300',
-            ])
-        @else
-            <div class="mt-4 rounded-lg border border-dashed border-white/10 p-6 text-center text-sm text-slate-400">
-                No social media links saved yet.
-            </div>
-        @endif
-    </section>
-
     <div class="grid gap-6 lg:grid-cols-2">
         <section class="rounded-xl border border-white/10 bg-slate-900/50 p-5">
             <div class="mb-4 flex items-center justify-between">

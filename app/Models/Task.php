@@ -3,7 +3,26 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property string|null $proof_url
+ * @property string|null $proof_image
+ * @property string|null $account_email
+ * @property string|null $account_code
+ * @property string|null $account_password
+ * @property string|null $platform
+ * @property int|null $social_task_id
+ * @property string $reward_amount
+ * @property bool $hold_credited
+ * @property 'pending'|'approved'|'rejected' $status
+ * @property string|null $rejection_reason
+ * @property Carbon|null $completed_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
 class Task extends Model
 {
     protected $fillable = [

@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\SocialLink;
+use App\Models\SocialTask;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -10,83 +12,71 @@ class UserSocialLinksTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_user_can_save_and_update_their_own_social_links(): void
+    public function test_users_cannot_access_social_link_management_routes(): void
     {
         $user = User::factory()->create();
 
+        $this->actingAs($user)->get('/social-links')->assertNotFound();
         $this->actingAs($user)
-            ->put('/social-links', [
-                'social_tiktok' => 'https://www.tiktok.com/@member',
-                'social_youtube' => 'https://www.youtube.com/@member',
-                'social_instagram' => 'https://www.instagram.com/member',
-                'social_facebook' => 'https://www.facebook.com/member',
-            ])
-            ->assertRedirect(route('social-links.edit'));
-
-        $user->refresh();
-
-        $this->assertSame('https://www.tiktok.com/@member', $user->social_tiktok);
-        $this->assertSame('https://www.youtube.com/@member', $user->social_youtube);
-        $this->assertSame('https://www.instagram.com/member', $user->social_instagram);
-        $this->assertSame('https://www.facebook.com/member', $user->social_facebook);
-
-        $this->actingAs($user)
-            ->get('/social-links')
-            ->assertOk()
-            ->assertSee('https://www.tiktok.com/@member')
-            ->assertSee('https://www.youtube.com/@member')
-            ->assertSee('https://www.instagram.com/member')
-            ->assertSee('https://www.facebook.com/member');
+            ->put('/social-links', ['social_tiktok' => 'https://www.tiktok.com/@member'])
+            ->assertNotFound();
     }
 
-    public function test_user_social_links_are_optional(): void
+    public function test_user_dashboard_and_tasks_have_no_social_media_links_outside_about(): void
     {
         $user = User::factory()->create();
-
-        $this->actingAs($user)
-            ->put('/social-links', [
-                'social_tiktok' => 'https://www.tiktok.com/@only',
-                'social_youtube' => '',
-                'social_instagram' => null,
-                'social_facebook' => '',
-            ])
-            ->assertSessionHasNoErrors();
-
-        $user->refresh();
-
-        $this->assertSame('https://www.tiktok.com/@only', $user->social_tiktok);
-        $this->assertNull($user->social_youtube);
-        $this->assertNull($user->social_instagram);
-        $this->assertNull($user->social_facebook);
-    }
-
-    public function test_user_social_links_must_be_valid_urls(): void
-    {
-        $user = User::factory()->create();
-
-        $this->actingAs($user)
-            ->put('/social-links', [
-                'social_instagram' => 'not-a-valid-url',
-            ])
-            ->assertSessionHasErrors('social_instagram');
-    }
-
-    public function test_saved_links_are_displayed_on_the_dashboard(): void
-    {
-        $user = User::factory()->create([
-            'social_facebook' => 'https://www.facebook.com/member',
-        ]);
+        $instagram = SocialLink::where('platform', 'Instagram')->firstOrFail();
 
         $this->actingAs($user)
             ->get('/dashboard')
             ->assertOk()
-            ->assertSee('My social media links')
-            ->assertSee('https://www.facebook.com/member');
+            ->assertDontSee('My social media links')
+            ->assertDontSee('Manage my links')
+            ->assertDontSee('name="social_tiktok"', false)
+            ->assertDontSee($instagram->url);
+
+        $this->actingAs($user)
+            ->get('/tasks')
+            ->assertOk()
+            ->assertDontSee('Official social media links')
+            ->assertDontSee($instagram->url);
     }
 
-    public function test_guests_cannot_manage_social_links(): void
+    public function test_tasks_page_does_not_render_social_task_cards_or_links(): void
     {
-        $this->get('/social-links')->assertRedirect('/login');
-        $this->put('/social-links', ['social_tiktok' => 'https://www.tiktok.com/@guest'])->assertRedirect('/login');
+        $user = User::factory()->create();
+        SocialTask::create([
+            'platform' => 'Instagram',
+            'title' => 'Follow the shaqo-yar Instagram page',
+            'description' => 'Follow the page and submit proof.',
+            'action_url' => 'https://www.instagram.com/shaqoyar-test',
+            'reward_amount' => 0.50,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->get('/tasks')
+            ->assertOk()
+            ->assertDontSee('Instagram, Facebook &amp; Telegram actions', false)
+            ->assertDontSee('Follow the shaqo-yar Instagram page')
+            ->assertDontSee('https://www.instagram.com/shaqoyar-test')
+            ->assertDontSee('Open Instagram task')
+            ->assertDontSee('name="social_task_id"', false);
+    }
+
+    public function test_landing_page_displays_admin_managed_social_links_only_in_about(): void
+    {
+        $instagram = SocialLink::where('platform', 'Instagram')->firstOrFail();
+        $tiktok = SocialLink::where('platform', 'TikTok')->firstOrFail();
+        $facebook = SocialLink::where('platform', 'Facebook')->firstOrFail();
+        $youtube = SocialLink::where('platform', 'YouTube')->firstOrFail();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Official social media links')
+            ->assertSee($instagram->url)
+            ->assertSee($tiktok->url)
+            ->assertSee($facebook->url)
+            ->assertSee($youtube->url);
     }
 }

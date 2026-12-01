@@ -11,7 +11,7 @@ class TaskSubmissionTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_user_can_submit_task_details_and_see_the_email_reward_and_status(): void
+    public function test_user_can_submit_a_task_without_details_or_proof_image(): void
     {
         $user = User::factory()->create();
 
@@ -21,13 +21,16 @@ class TaskSubmissionTest extends TestCase
             ->assertSee('Submit Task Details')
             ->assertSee('name="account_email"', false)
             ->assertSee('placeholder="example@gmail.com"', false)
-            ->assertSee('name="account_code"', false)
-            ->assertSee('placeholder="Enter details"', false);
+            ->assertSee('name="account_password"', false)
+            ->assertSee('Submit for review')
+            ->assertDontSee('name="account_code"', false)
+            ->assertDontSee('name="proof_image"', false)
+            ->assertDontSee('Instagram, Facebook &amp; Telegram actions', false);
 
         $this->actingAs($user)
             ->post('/tasks', [
                 'account_email' => 'example@gmail.com',
-                'account_code' => 'Task completion details',
+                'account_password' => 'ValidPass123!',
             ])
             ->assertRedirect();
 
@@ -36,10 +39,11 @@ class TaskSubmissionTest extends TestCase
         $this->assertDatabaseHas('tasks', [
             'id' => $task->id,
             'account_email' => 'example@gmail.com',
-            'account_code' => 'Task completion details',
+            'account_code' => null,
             'reward_amount' => 0.25,
             'status' => 'pending',
         ]);
+        $this->assertEquals(0.25, (float) $user->refresh()->hold_balance);
 
         $this->actingAs($user)
             ->get('/tasks')
@@ -54,7 +58,6 @@ class TaskSubmissionTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->post('/tasks', [
                 'account_email' => 'not-an-email',
-                'account_code' => 'Task completion details',
             ])
             ->assertSessionHasErrors('account_email');
     }

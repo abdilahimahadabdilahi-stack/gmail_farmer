@@ -299,15 +299,14 @@
                         </div>
                     </div>
                     <div>
-                        <p class="hm-section-label">Your profile links</p>
-                        <h2 class="hm-section-title">Add your personal social media links</h2>
-                        <p class="hm-section-copy">After signing in, save your own TikTok, YouTube, Instagram, and Facebook profile links from your account. Your links are private to your profile and available for admin review when needed.</p>
-                        <div class="hm-socials">
-                            <span class="hm-social">TikTok</span>
-                            <span class="hm-social">YouTube</span>
-                            <span class="hm-social">Instagram</span>
-                            <span class="hm-social">Facebook</span>
-                        </div>
+                        <p class="hm-section-label">Follow us</p>
+                        <h2 class="hm-section-title">Official social media links</h2>
+                        <p class="hm-section-copy">Stay connected with shaqo-yar on Instagram, Facebook, Telegram, TikTok, and YouTube. These links are managed by the admin.</p>
+                        @include('partials.social-links', [
+                            'socialLinks' => $socialLinks,
+                            'wrapperClass' => 'hm-socials',
+                            'linkClass' => 'hm-social',
+                        ])
                     </div>
                 </div>
             </div>
