@@ -57,7 +57,7 @@ class TaskController extends Controller
             'account_password' => $validated['account_password'] ?? null,
             'platform' => $socialTask?->platform,
             'social_task_id' => $socialTask?->id,
-            'reward_amount' => $socialTask?->reward_amount ?? 0.25,
+            'reward_amount' => $socialTask?->reward_amount ?? 0.14,
             'hold_credited' => true,
             'status' => 'pending',
             'completed_at' => $socialTask ? now() : null,

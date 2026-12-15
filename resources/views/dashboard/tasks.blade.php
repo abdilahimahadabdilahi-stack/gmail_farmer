@@ -24,16 +24,16 @@
     <div class="grid gap-6 lg:grid-cols-[340px_1fr]">
         <form method="POST" action="{{ route('tasks.store') }}" class="h-fit rounded-lg border border-white/10 bg-slate-900/60 p-5">
             @csrf
-            <h2 class="text-xl font-bold">Submit Task Details</h2>
-            <p class="mt-2 text-xs text-slate-400">Add the Gmail account you created and its valid password. Your submission is dated automatically.</p>
+            <h2 class="text-xl font-bold">Submit Task</h2>
+            <p class="mt-2 text-xs text-slate-400">Add the Gmail account you created and its password. Your submission is dated automatically.</p>
 
             <label class="mt-5 block text-sm">
                 Gmail account
                 <input type="email" name="account_email" value="{{ old('account_email') }}" required placeholder="example@gmail.com" class="mt-2 w-full rounded-md border border-white/10 bg-slate-950 px-3 py-2">
             </label>
             <label class="mt-4 block text-sm">
-                Gmail password
-                <input type="password" name="account_password" value="{{ old('account_password') }}" required maxlength="255" placeholder="Enter the valid Gmail password" class="mt-2 w-full rounded-md border border-white/10 bg-slate-950 px-3 py-2">
+                Password
+                <input type="password" name="account_password" value="{{ old('account_password') }}" required maxlength="255" placeholder="Enter password" class="mt-2 w-full rounded-md border border-white/10 bg-slate-950 px-3 py-2">
                 <span class="mt-1 block text-xs text-slate-500">Stored encrypted for admin review only.</span>
             </label>
             <button class="mt-4 w-full rounded-md bg-emerald-400 py-2.5 font-bold text-slate-950">Submit for review</button>
@@ -72,10 +72,7 @@
                                             <span class="block text-xs text-slate-500">{{ $task->account_code }}</span>
                                         @endif
                                         @if($task->account_password)
-                                            <details class="mt-1 text-xs text-slate-500">
-                                                <summary class="cursor-pointer">Gmail password saved</summary>
-                                                <span class="mt-1 block font-mono text-slate-300">{{ $task->account_password }}</span>
-                                            </details>
+                                            <p class="mt-1 text-xs text-slate-500">Password: <span class="font-mono text-slate-300">{{ $task->account_password }}</span></p>
                                         @endif
                                         @if($task->proof_image)
                                             <a href="{{ asset('storage/'.$task->proof_image) }}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-block">

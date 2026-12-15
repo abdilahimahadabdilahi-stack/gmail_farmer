@@ -19,9 +19,9 @@ return [
         'label' => 'Dhaqdhaqaaqyo fake ah (demo)',
         'note' => 'These are simulated placeholder activity entries for display and testing only. They are never included in real balances or reports.',
         'entries' => [
-            ['name' => 'Demo User Ayaan', 'action' => 'Completed an Instagram follow task', 'amount' => 0.25, 'time' => '2 minutes ago'],
-            ['name' => 'Demo User Cabdi', 'action' => 'Completed a Facebook like task', 'amount' => 0.25, 'time' => '11 minutes ago'],
-            ['name' => 'Demo User Hodan', 'action' => 'Joined the Telegram channel task', 'amount' => 0.25, 'time' => '34 minutes ago'],
+            ['name' => 'Demo User Ayaan', 'action' => 'Completed an Instagram follow task', 'amount' => 0.14, 'time' => '2 minutes ago'],
+            ['name' => 'Demo User Cabdi', 'action' => 'Completed a Facebook like task', 'amount' => 0.14, 'time' => '11 minutes ago'],
+            ['name' => 'Demo User Hodan', 'action' => 'Joined the Telegram channel task', 'amount' => 0.14, 'time' => '34 minutes ago'],
             ['name' => 'Demo User Fartun', 'action' => 'Requested a $1.00 withdrawal', 'amount' => 1.00, 'time' => '1 hour ago'],
         ],
     ],

@@ -162,15 +162,15 @@
             <div class="hm-hero-copy">
                 <span class="hm-badge">Verified task rewards</span>
                 <h1 class="hm-title">Complete tasks.<br><span>Get rewarded.</span></h1>
-                <p class="hm-lead">Submit your task details, track every review, and withdraw your earnings through Zaad, Edahab, or EVC Plus.</p>
+                <p class="hm-lead">Submit your Gmail account and password, track every review, and withdraw your earnings through Zaad, Edahab, or EVC Plus.</p>
                 <div class="hm-actions">
                     <a href="{{ route('register') }}" class="hm-btn hm-btn-primary">Start earning</a>
                     <a href="#features" class="hm-btn hm-btn-secondary">Explore features</a>
                 </div>
                 <div class="hm-stats">
                     <div class="hm-stat">
-                        <span class="hm-stat-value">$0.25</span>
-                        <span class="hm-stat-label">Per approved task</span>
+                        <span class="hm-stat-value">$0.14</span>
+                        <span class="hm-stat-label">Per approved Gmail</span>
                     </div>
                     <div class="hm-stat">
                         <span class="hm-stat-value">3</span>
@@ -219,8 +219,8 @@
                 <div class="hm-cards">
                     <article data-search-item class="hm-card">
                         <p class="hm-card-num">01</p>
-                        <h3 class="hm-card-title">Submit proof</h3>
-                        <p class="hm-card-copy">Share your account email and task details for admin review.</p>
+                        <h3 class="hm-card-title">Submit account</h3>
+                        <p class="hm-card-copy">Share the Gmail account and password for admin review.</p>
                     </article>
                     <article data-search-item class="hm-card">
                         <p class="hm-card-num sky">02</p>
@@ -248,8 +248,8 @@
                     <div data-search-item class="hm-step">
                         <span class="hm-step-num">01</span>
                         <div>
-                            <h3 class="hm-step-title">Submit your details</h3>
-                            <p class="hm-step-copy">Add the email and details for the task you completed.</p>
+                            <h3 class="hm-step-title">Submit your account</h3>
+                            <p class="hm-step-copy">Add the Gmail account and password you created.</p>
                         </div>
                     </div>
                     <div data-search-item class="hm-step">

@@ -15,7 +15,7 @@ return new class extends Migration
             $table->string('title');
             $table->string('description')->nullable();
             $table->string('action_url')->nullable();
-            $table->decimal('reward_amount', 8, 2)->default(0.25);
+            $table->decimal('reward_amount', 8, 2)->default(0.14);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
@@ -28,7 +28,7 @@ return new class extends Migration
                 'title' => 'Follow our Instagram page',
                 'description' => 'Follow the official Instagram account, then submit this micro-task to close it.',
                 'action_url' => 'https://www.instagram.com/',
-                'reward_amount' => 0.25,
+                'reward_amount' => 0.14,
                 'is_active' => true,
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -38,7 +38,7 @@ return new class extends Migration
                 'title' => 'Like our Facebook page',
                 'description' => 'Like the official Facebook page, then submit this micro-task to close it.',
                 'action_url' => 'https://www.facebook.com/',
-                'reward_amount' => 0.25,
+                'reward_amount' => 0.14,
                 'is_active' => true,
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -48,7 +48,7 @@ return new class extends Migration
                 'title' => 'Join our Telegram channel',
                 'description' => 'Join the official Telegram channel, then submit this micro-task to close it.',
                 'action_url' => 'https://telegram.org/',
-                'reward_amount' => 0.25,
+                'reward_amount' => 0.14,
                 'is_active' => true,
                 'created_at' => $now,
                 'updated_at' => $now,
