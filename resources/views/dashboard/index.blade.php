@@ -64,6 +64,34 @@
                     No tasks submitted yet.
                 </div>
             @endforelse
+
+            <div class="mb-2.5 flex flex-wrap items-center gap-3 rounded-lg border border-white/10 bg-slate-950/60 px-4 py-3">
+                <span class="rounded-full bg-slate-400/15 px-2.5 py-1 text-xs font-medium text-slate-300">Unactivated</span>
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-sky-400/15 text-sky-300">
+                    <svg viewBox="0 0 24 24" fill="currentColor" class="h-[18px] w-[18px]" aria-hidden="true">
+                        <path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5H16V4.9c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.9V11H7.7v3h2.4v7h3.4Z"/>
+                    </svg>
+                </span>
+                <div class="min-w-0">
+                    <span class="block text-sm text-slate-300">Create Facebook</span>
+                    <span class="mt-1 block text-xs text-slate-500">Facebook account setup.</span>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 rounded-lg border border-white/10 bg-slate-950/60 px-4 py-3">
+                <span class="rounded-full bg-slate-400/15 px-2.5 py-1 text-xs font-medium text-slate-300">Unactivated</span>
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-fuchsia-400/15 text-fuchsia-300">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-[18px] w-[18px]" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"></circle>
+                    </svg>
+                </span>
+                <div class="min-w-0">
+                    <span class="block text-sm text-slate-300">Create Instagram</span>
+                    <span class="mt-1 block text-xs text-slate-500">Instagram account setup.</span>
+                </div>
+            </div>
         </section>
 
         <section class="rounded-xl border border-white/10 bg-slate-900/50 p-5">

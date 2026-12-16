@@ -9,10 +9,16 @@
                 Search all accounts by name, email, phone, role, or status. Pending/unapproved users are highlighted.
             </p>
         </div>
-        <a href="{{ route('admin.users.index', ['status' => 'pending']) }}"
-            class="rounded-lg border border-amber-400/30 bg-amber-400/10 px-4 py-2 text-sm font-semibold text-amber-300 hover:bg-amber-400/20">
-            Pending users: {{ $pendingUsers }}
-        </a>
+        <div class="flex flex-wrap items-center gap-3">
+            <a href="{{ route('admin.users.create') }}"
+                class="rounded-lg bg-emerald-400 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-emerald-300">
+                Create user
+            </a>
+            <a href="{{ route('admin.users.index', ['status' => 'pending']) }}"
+                class="rounded-lg border border-amber-400/30 bg-amber-400/10 px-4 py-2 text-sm font-semibold text-amber-300 hover:bg-amber-400/20">
+                Pending users: {{ $pendingUsers }}
+            </a>
+        </div>
     </div>
 
     <form method="GET" action="{{ route('admin.users.index') }}" class="flex flex-wrap items-end gap-3 rounded-lg border border-white/10 bg-slate-900/60 p-4">

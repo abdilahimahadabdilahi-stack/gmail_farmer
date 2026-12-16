@@ -95,7 +95,5 @@
             @endforelse
         </section>
     </div>
-
-    @include('partials.fake-activity')
 </div>
 @endsection

@@ -24,6 +24,7 @@
                         <a href="{{ route('admin.tasks.index') }}" class="text-slate-300 hover:text-white">Tasks</a>
                         <a href="{{ route('admin.withdrawals.index') }}" class="text-slate-300 hover:text-white">Withdrawals</a>
                         <a href="{{ route('admin.users.index') }}" class="text-slate-300 hover:text-white">Users</a>
+                        <a href="{{ route('admin.users.create') }}" class="text-slate-300 hover:text-white">Create user</a>
                         <a href="{{ route('admin.report') }}" class="text-slate-300 hover:text-white">Report</a>
                         <a href="{{ route('admin.social-links.index') }}" class="text-slate-300 hover:text-white">Social Links</a>
                     @else

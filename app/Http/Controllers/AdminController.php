@@ -11,6 +11,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -197,6 +198,56 @@ class AdminController extends Controller
         $pendingUsers = User::where('status', 'pending')->count();
 
         return view('admin.users', compact('users', 'search', 'status', 'pendingUsers'));
+    }
+
+    public function createUser()
+    {
+        abort_unless(auth()->user()?->role === 'admin', 403);
+
+        return view('admin.user-create');
+    }
+
+    public function storeUser(Request $request)
+    {
+        abort_unless(auth()->user()?->role === 'admin', 403);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'username' => [
+                'required',
+                'string',
+                'alpha_dash',
+                'max:30',
+                function ($attribute, $value, $fail) {
+                    if (User::where('username', '@'.ltrim($value, '@'))->exists()) {
+                        $fail('The username has already been taken.');
+                    }
+                },
+            ],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'phone' => ['nullable', 'string', 'regex:/^\d{9,12}$/'],
+            'role' => ['required', Rule::in(['user', 'admin'])],
+            'status' => ['required', Rule::in(['pending', 'approved', 'rejected'])],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        do {
+            $referralCode = Str::upper(Str::random(10));
+        } while (User::where('referral_code', $referralCode)->exists());
+
+        User::query()->forceCreate([
+            'name' => $validated['name'],
+            'username' => '@'.ltrim($validated['username'], '@'),
+            'email' => $validated['email'],
+            'phone' => $validated['phone'] ?? null,
+            'role' => $validated['role'],
+            'status' => $validated['status'],
+            'password' => Hash::make($validated['password']),
+            'active_balance' => 0,
+            'referral_code' => $referralCode,
+        ]);
+
+        return redirect()->route('admin.users.index')->with('success', 'User created.');
     }
 
     public function approveUser(User $user)

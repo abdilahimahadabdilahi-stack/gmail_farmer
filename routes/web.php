@@ -96,6 +96,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     Route::prefix('users')->name('users.')->group(function () {
         Route::get('/', [AdminController::class, 'showUsers'])->name('index');
+        Route::get('/create', [AdminController::class, 'createUser'])->name('create');
+        Route::post('/', [AdminController::class, 'storeUser'])->name('store');
         Route::post('/{user}/approve', [AdminController::class, 'approveUser'])->name('approve');
         Route::get('/{user}/edit', [AdminController::class, 'editUser'])->name('edit');
         Route::put('/{user}', [AdminController::class, 'updateUser'])->name('update');
