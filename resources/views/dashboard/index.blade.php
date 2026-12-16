@@ -15,9 +15,6 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
-            <a href="{{ route('tasks.index') }}" class="inline-flex items-center rounded-lg bg-emerald-400 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-300">
-                Submit proof
-            </a>
             <a href="{{ route('withdrawals.index') }}" class="inline-flex items-center rounded-lg border border-white/15 bg-slate-900/80 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-white/30 hover:bg-slate-800">
                 Withdrawals
             </a>
@@ -64,6 +61,19 @@
                     No tasks submitted yet.
                 </div>
             @endforelse
+
+            <a href="{{ route('tasks.index') }}" class="mb-2.5 flex flex-wrap items-center gap-3 rounded-lg border border-white/10 bg-slate-950/60 px-4 py-3 transition hover:border-emerald-400/30 hover:bg-slate-900/40">
+                <span class="rounded-full bg-emerald-400/15 px-2.5 py-1 text-xs font-medium text-emerald-300">Active</span>
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-red-400/15 text-red-300">
+                    <svg viewBox="0 0 24 24" fill="currentColor" class="h-[18px] w-[18px]" aria-hidden="true">
+                        <path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457Z"/>
+                    </svg>
+                </span>
+                <div class="min-w-0">
+                    <span class="block text-sm text-slate-300">Create Gmail</span>
+                    <span class="mt-1 block text-xs text-slate-500">Gmail account setup.</span>
+                </div>
+            </a>
 
             <div class="mb-2.5 flex flex-wrap items-center gap-3 rounded-lg border border-white/10 bg-slate-950/60 px-4 py-3">
                 <span class="rounded-full bg-slate-400/15 px-2.5 py-1 text-xs font-medium text-slate-300">Unactivated</span>

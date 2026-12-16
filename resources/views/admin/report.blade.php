@@ -170,7 +170,5 @@
             </table>
         </div>
     </section>
-
-    @include('partials.fake-activity')
 </div>
 @endsection
