@@ -127,12 +127,11 @@ class WithdrawalController extends Controller
     private function validateWithdrawalRequest(Request $request): array
     {
         return $request->validate([
-            'amount' => ['required', 'numeric', 'min:1', 'max:1'],
+            'amount' => ['required', 'numeric', 'min:1'],
             'payment_method' => ['required', Rule::in(array_keys(self::PAYMENT_PREFIXES))],
             'phone_number' => ['required', 'string', 'regex:/^\d{9,12}$/'],
         ], [
-            'amount.min' => 'Withdrawals are limited to exactly $1.00 per request.',
-            'amount.max' => 'Withdrawals are limited to exactly $1.00 per request.',
+            'amount.min' => 'Minimum withdrawal is $1.00.',
         ]);
     }
 

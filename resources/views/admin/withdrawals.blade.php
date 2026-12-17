@@ -2,7 +2,7 @@
 @section('title', 'Pending withdrawals')
 @section('content')
 <h1 class="text-3xl font-bold">Pending withdrawals</h1>
-<p class="mt-1 text-sm text-slate-400">Withdrawal requests are grouped by day, with exact request time. Each request is limited to exactly $1.00.</p>
+<p class="mt-1 text-sm text-slate-400">Withdrawal requests are grouped by day, with exact request time. Minimum withdrawal is $1.00.</p>
 
 <div class="mt-6 overflow-x-auto rounded-lg border border-white/10">
     <table class="w-full text-left text-sm">

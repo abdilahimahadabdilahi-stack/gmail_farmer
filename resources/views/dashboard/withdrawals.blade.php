@@ -10,7 +10,7 @@
                 <p class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Payouts</p>
                 <h1 class="mt-1 text-3xl font-bold tracking-tight text-white">Withdrawals</h1>
                 <p class="mt-1 max-w-xl text-sm text-slate-400">
-                    Request your payout and track every withdrawal in one place. Every request is a fixed $1.00 payout.
+                    Request your payout and track every withdrawal in one place. Minimum withdrawal is $1.00.
                 </p>
             </div>
             <div class="flex flex-wrap gap-3">
@@ -19,7 +19,7 @@
                     <p class="mt-1 text-2xl font-bold text-white">${{ number_format(auth()->user()->active_balance, 2) }}</p>
                 </div>
                 <div class="rounded-xl border border-emerald-400/25 bg-emerald-400/5 px-4 py-3">
-                    <p class="text-xs font-medium uppercase tracking-wider text-emerald-200/80">Payout amount</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-emerald-200/80">Minimum withdrawal</p>
                     <p class="mt-1 text-2xl font-bold text-emerald-300">${{ number_format($withdrawalAmount, 2) }}</p>
                 </div>
             </div>
@@ -33,18 +33,18 @@
                     <div class="flex items-start justify-between gap-3">
                         <div>
                             <h2 class="text-xl font-bold text-white">Request payout</h2>
-                            <p class="mt-1 text-sm text-slate-400">Fixed $1.00 cash-out per request.</p>
+                            <p class="mt-1 text-sm text-slate-400">Minimum $1.00 per request.</p>
                         </div>
                         <span class="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300">
-                            Exactly $1.00
+                            Min $1.00
                         </span>
                     </div>
                 </div>
 
                 <div class="p-6">
                     <div class="rounded-md border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">
-                        Withdrawal rule: each request must be exactly <strong>${{ number_format($withdrawalAmount, 2) }}</strong>.
-                        Amounts below or above ${{ number_format($withdrawalAmount, 2) }} are rejected.
+                        Minimum withdrawal is <strong>${{ number_format($withdrawalAmount, 2) }}</strong>.
+                        You can withdraw ${{ number_format($withdrawalAmount, 2) }} or more if your balance is sufficient.
                     </div>
 
                     @if ($errors->any())
@@ -61,12 +61,11 @@
                         Amount
                         <div class="mt-2 flex items-center rounded-md border border-white/10 bg-slate-950 px-3">
                             <span class="text-slate-400">$</span>
-                            <input id="amount" type="number" step="0.01" min="{{ $withdrawalAmount }}" max="{{ $withdrawalAmount }}"
+                            <input id="amount" type="number" step="0.01" min="{{ $withdrawalAmount }}"
                                 name="amount" value="{{ old('amount', number_format($withdrawalAmount, 2)) }}" required
-                                readonly
                                 class="w-full border-0 bg-transparent px-2 py-2 text-lg font-bold text-white focus:ring-0">
                         </div>
-                        <span class="mt-1 block text-xs text-slate-500">The amount is fixed by the payout rule.</span>
+                        <span class="mt-1 block text-xs text-slate-500">Enter ${{ number_format($withdrawalAmount, 2) }} or more.</span>
                     </label>
 
                     <label for="payment_method" class="mt-5 block text-sm text-slate-300">
@@ -89,7 +88,7 @@
 
                     <button type="submit"
                         class="mt-6 w-full rounded-md bg-emerald-400 py-3 font-bold text-slate-950 transition hover:bg-emerald-300">
-                        Submit ${{ number_format($withdrawalAmount, 2) }} request
+                        Submit withdrawal request
                     </button>
 
                     <div class="mt-4 grid grid-cols-3 gap-2 text-center text-[11px] font-medium text-slate-400">

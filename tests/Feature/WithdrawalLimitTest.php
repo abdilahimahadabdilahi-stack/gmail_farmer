@@ -10,9 +10,9 @@ class WithdrawalLimitTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_withdrawal_must_be_exactly_one_dollar(): void
+    public function test_withdrawal_minimum_is_one_dollar_and_allows_larger_amounts(): void
     {
-        $user = User::factory()->create(['active_balance' => 5]);
+        $user = User::factory()->create(['active_balance' => 20]);
 
         $this->actingAs($user)
             ->post('/withdrawals', [
@@ -24,7 +24,7 @@ class WithdrawalLimitTest extends TestCase
 
         $this->actingAs($user)
             ->post('/withdrawals', [
-                'amount' => 2,
+                'amount' => 0.99,
                 'payment_method' => 'Zaad',
                 'phone_number' => '0631234567',
             ])
@@ -32,26 +32,48 @@ class WithdrawalLimitTest extends TestCase
 
         $this->actingAs($user)
             ->post('/withdrawals', [
-                'amount' => 1,
+                'amount' => 1.00,
                 'payment_method' => 'Zaad',
                 'phone_number' => '0631234567',
             ])
             ->assertRedirect();
 
-        $this->assertDatabaseHas('withdrawals', [
-            'user_id' => $user->id,
-            'amount' => 1,
-            'payment_method' => 'Zaad',
-            'status' => 'pending',
-        ]);
+        $this->actingAs($user)
+            ->post('/withdrawals', [
+                'amount' => 1.12,
+                'payment_method' => 'Zaad',
+                'phone_number' => '0631234567',
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($user)
+            ->post('/withdrawals', [
+                'amount' => 2.50,
+                'payment_method' => 'Zaad',
+                'phone_number' => '0631234567',
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($user)
+            ->post('/withdrawals', [
+                'amount' => 10.00,
+                'payment_method' => 'Zaad',
+                'phone_number' => '0631234567',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('withdrawals', ['user_id' => $user->id, 'amount' => 1.00, 'status' => 'pending']);
+        $this->assertDatabaseHas('withdrawals', ['user_id' => $user->id, 'amount' => 1.12, 'status' => 'pending']);
+        $this->assertDatabaseHas('withdrawals', ['user_id' => $user->id, 'amount' => 2.50, 'status' => 'pending']);
+        $this->assertDatabaseHas('withdrawals', ['user_id' => $user->id, 'amount' => 10.00, 'status' => 'pending']);
     }
 
-    public function test_withdrawal_page_states_the_one_dollar_rule(): void
+    public function test_withdrawal_page_states_minimum_one_dollar_rule(): void
     {
         $this->actingAs(User::factory()->create(['active_balance' => 5]))
             ->get('/withdrawals')
             ->assertOk()
-            ->assertSee('exactly')
+            ->assertSee('Minimum withdrawal')
             ->assertSee('$1.00');
     }
 }

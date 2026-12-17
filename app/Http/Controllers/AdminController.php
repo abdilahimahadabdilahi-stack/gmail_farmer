@@ -360,13 +360,12 @@ class AdminController extends Controller
     public function updateWithdrawal(Request $request, Withdrawal $withdrawal)
     {
         $validated = $request->validate([
-            'amount' => ['required', 'numeric', 'min:1', 'max:1'],
+            'amount' => ['required', 'numeric', 'min:1'],
             'payment_method' => ['required', Rule::in(['Zaad', 'Edahab', 'EVC Plus'])],
             'phone_number' => ['required', 'string', 'regex:/^\d{9,12}$/'],
             'status' => ['required', Rule::in(['pending', 'paid', 'rejected'])],
         ], [
-            'amount.min' => 'Withdrawals are limited to exactly $1.00 per request.',
-            'amount.max' => 'Withdrawals are limited to exactly $1.00 per request.',
+            'amount.min' => 'Minimum withdrawal is $1.00.',
         ]);
 
         $prefixes = ['Zaad' => '063', 'Edahab' => '065', 'EVC Plus' => '061'];
