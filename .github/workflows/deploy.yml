@@ -18,9 +18,15 @@ jobs:
           username: ${{ secrets.SSH_USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: ${{ secrets.SSH_PORT }}
+          script_stop: true
+          command_timeout: 15m
           script: |
+            set -e
             cd /home/shaqbdme/shaqoyar_app
-            git pull origin main
+
+            git fetch origin main
+            git reset --hard origin/main
+
             php artisan optimize:clear
             php artisan config:cache
             php artisan route:cache
