@@ -42,16 +42,51 @@ class PasswordResetController extends Controller
             ['token' => Hash::make($code), 'created_at' => now()]
         );
 
+        $mailer = (string) config('mail.default');
+        $mailerConfig = (array) config('mail.mailers.'.$mailer, []);
+        $mailUsername = (string) ($mailerConfig['username'] ?? '');
+        $mailPassword = (string) ($mailerConfig['password'] ?? '');
+        $fromAddress = (string) config('mail.from.address');
+        $placeholderValues = [
+            'your-real-gmail-address@gmail.com',
+            'your-16-character-google-app-password',
+            'hello@example.com',
+            null,
+            '',
+        ];
+
+        if ($mailer === 'smtp' && (
+            in_array($mailUsername, $placeholderValues, true)
+            || in_array($mailPassword, $placeholderValues, true)
+            || in_array($fromAddress, $placeholderValues, true)
+        )) {
+            Log::error('Password reset verification email is not configured.', [
+                'email' => $user->email,
+                'mailer' => $mailer,
+                'host' => $mailerConfig['host'] ?? null,
+                'port' => $mailerConfig['port'] ?? null,
+                'encryption' => $mailerConfig['scheme'] ?? null,
+                'username_configured' => $mailUsername !== '' && ! in_array($mailUsername, $placeholderValues, true),
+                'password_configured' => $mailPassword !== '' && ! in_array($mailPassword, $placeholderValues, true),
+                'from_configured' => $fromAddress !== '' && ! in_array($fromAddress, $placeholderValues, true),
+                'hint' => 'Configure MAIL_HOST/PORT/USERNAME/PASSWORD/ENCRYPTION and MAIL_FROM_ADDRESS with a real Gmail account and Google App Password, then run php artisan config:clear.',
+            ]);
+
+            throw ValidationException::withMessages([
+                'email' => 'We could not send the verification code right now. Please try again shortly or contact support if the problem continues.',
+            ]);
+        }
+
         try {
             Mail::to($user->email)->send(new PasswordResetCode($code, $user->name));
         } catch (\Throwable $exception) {
-            $mailer = (string) config('mail.default');
-            $mailerConfig = (array) config('mail.mailers.'.$mailer, []);
             $message = $exception->getMessage();
             $hint = null;
 
-            if (str_contains($message, '535') || str_contains($message, '5.7.8') || str_contains($message, 'BadCredentials')) {
-                $hint = 'Gmail rejected the SMTP credentials. Set MAIL_USERNAME to the full Gmail address and MAIL_PASSWORD to a 16-character Google App Password, then run php artisan config:clear.';
+            if (str_contains($message, '535') || str_contains($message, '5.7.8') || str_contains($message, 'BadCredentials') || str_contains($message, 'Username and Password not accepted')) {
+                $hint = 'Gmail rejected the SMTP credentials. Use the full Gmail address as MAIL_USERNAME/MAIL_FROM_ADDRESS and a 16-character Google App Password (2-Step Verification required) as MAIL_PASSWORD, then run php artisan config:clear.';
+            } elseif (str_contains($message, 'Connection could not be established') || str_contains($message, 'Connection refused') || str_contains($message, 'timed out')) {
+                $hint = 'The application could not reach the SMTP server. Verify MAIL_HOST/MAIL_PORT/MAIL_ENCRYPTION and outbound SMTP access on the server.';
             }
 
             Log::error('Password reset verification email could not be sent.', [
@@ -60,8 +95,10 @@ class PasswordResetController extends Controller
                 'host' => $mailerConfig['host'] ?? null,
                 'port' => $mailerConfig['port'] ?? null,
                 'encryption' => $mailerConfig['scheme'] ?? null,
+                'username_configured' => $mailUsername !== '',
+                'from_address' => $fromAddress,
                 'hint' => $hint,
-                'exception' => $exception,
+                'exception_message' => $message,
             ]);
 
             throw ValidationException::withMessages([
